@@ -1,0 +1,37 @@
+{
+ "status": "statistics only (R8 O3); 95% Wilson intervals; one scan per patient per view",
+ "precision": {
+  "80": {
+   "pm5": 245,
+   "pm3": 681
+  },
+  "85": {
+   "pm5": 195,
+   "pm3": 543
+  },
+  "90": {
+   "pm5": 141,
+   "pm3": 384
+  },
+  "95": {
+   "pm5": 82,
+   "pm3": 208
+  }
+ },
+ "threshold": {
+  "95_over_90": 140,
+  "90_over_85": 200,
+  "90_over_80": 68,
+  "85_over_75": 78
+ },
+ "zero_events_n": {
+  "below_5": 73,
+  "below_2": 189,
+  "below_1": 381
+ },
+ "zero_events_upper": {
+  "50": 7.1,
+  "100": 3.7,
+  "200": 1.9
+ }
+}

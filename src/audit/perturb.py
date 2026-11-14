@@ -115,6 +115,43 @@ class UITransplant:
         return out
 
 
+@dataclass(frozen=True)
+class CaliperAdd:
+    """R8 E12 (post hoc): draw 2-4 synthetic caliper markers inside ``sector_clean`` (R5.2 CaliperAug with p = 1).
+
+    Deterministic per image: the generator is seeded with (seed, crc32(image_id)). Only drawn pixels change.
+    """
+    seed: int = 20261109
+
+    @property
+    def variant(self) -> str:
+        return "perturb-caliper_add"
+
+    def __call__(self, gray: np.ndarray, meta: dict) -> np.ndarray:
+        import zlib
+
+        from src.preprocess.caliper_aug import CaliperAug
+
+        masks = _masks(meta)
+        rng = np.random.default_rng([self.seed, zlib.crc32(str(meta["image_id"]).encode())])
+        out, _ = CaliperAug(p=1.0).apply(gray, masks["sector_clean"], rng)
+        return out
+
+
+@dataclass(frozen=True)
+class MarkerInpaint:
+    """R8 E12 (post hoc): Telea-inpaint the R1 ``marker`` mask (detected calipers, dilated 2 px), as in B2."""
+
+    @property
+    def variant(self) -> str:
+        return "perturb-marker_inpaint"
+
+    def __call__(self, gray: np.ndarray, meta: dict) -> np.ndarray:
+        from src.preprocess.overlays import inpaint_overlays
+
+        return inpaint_overlays(gray, _masks(meta)["marker"])
+
+
 def pick_donors(recipients: "pd.DataFrame", pool: "pd.DataFrame", seed: int = 0) -> dict:  # noqa: F821
     """Deterministic donor per recipient: a random image from ``pool`` on a *different* machine pair.
 

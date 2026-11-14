@@ -90,3 +90,30 @@ def test_pick_donors_crosses_machines() -> None:
     d = P.pick_donors(rec, pool)
     assert d == {"a": ("p1", "d1", "fpdb"), "b": ("p2", "d2", "fpdb")}
     assert P.pick_donors(rec, pool, seed=0) == d
+
+
+def test_caliper_add_inside_sector_and_deterministic() -> None:
+    gray, meta = toy()
+    gray = np.full_like(gray, 60)
+    a = P.CaliperAdd()(gray, meta)
+    b = P.CaliperAdd()(gray, meta)
+    assert np.array_equal(a, b)                                     # same image_id -> same markers
+    changed = a != gray
+    assert changed.any()                                            # p = 1: markers are always drawn
+    assert not (changed & (meta["masks"]["sector_clean"] == 0)).any()  # nothing outside the sector
+    assert (a[changed] >= 230).all()                                # bright marker strokes
+    meta2 = {**meta, "image_id": "other"}
+    assert not np.array_equal(P.CaliperAdd()(gray, meta2), a)       # different image -> different markers
+
+
+def test_marker_inpaint_changes_only_near_markers() -> None:
+    gray, meta = toy()
+    m = meta["masks"]["marker"].copy()
+    m[100:103, 120:140] = 1
+    meta = {**meta, "masks": {**meta["masks"], "marker": m}}
+    out = P.MarkerInpaint()(gray, meta)
+    near = cv2.dilate(m, np.ones((7, 7), np.uint8)).astype(bool)
+    assert not (out != gray)[~near].any()
+    assert (out != gray)[m.astype(bool)].any()
+    empty = {**meta, "masks": {**meta["masks"], "marker": np.zeros_like(m)}}
+    assert np.array_equal(P.MarkerInpaint()(gray, empty), gray)     # no detected marker -> unchanged

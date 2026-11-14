@@ -1,0 +1,4 @@
+scan_id,machine,true_view,ai_output,calipers_on_frame,image_quality,notes
+P001-H,Machine A (model/year),Head,Head,no,good,
+P001-A,Machine A (model/year),Abdomen,Other,yes,acceptable,example row: AI declined
+P002-F,Machine B (model/year),Femur,Head,no,poor,example row: wrong anatomy
