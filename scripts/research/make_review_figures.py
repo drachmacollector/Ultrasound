@@ -26,16 +26,17 @@ sys.path.insert(0, ".")
 from src.audit.plotting import CLASS_COLORS, FIG_DIR, INK, NEUTRAL, SERIES, plt  # noqa: E402
 
 MACHINES = ("Aloka", "Voluson E6", "Voluson S10")
-CHECKLIST = [
-    ("Per-device results", "Are accuracy and rejection rates reported separately for each ultrasound machine?"),
-    ("External sites", "Was the model tested at centres and on devices not seen in training?"),
-    ("Rejection rate", "How often are true standard planes rejected as 'Other' on new devices?"),
-    ("Overlay robustness", "Does performance hold when calipers, text and UI differ from training?"),
-    ("Confound audit", "Can metadata or the frame alone (no anatomy) predict the label in the training data?"),
-    ("Saliency sanity check", "Do explanation maps pass a model-randomisation test before being shown?"),
-    ("Calibration", "Are confidence scores calibrated on the target device, with a stated abstention rule?"),
-    ("Local pilot", "Is there a silent local pilot on the site's own machines before clinical use?"),
-    ("Data governance", "Are data handled under PCPNDT and institutional rules (no sex determination, consent)?"),
+CHECKLIST = [   # R8: physician version, same 10 questions as Table 1 of the JAPI manuscript
+    ("External testing", "Was the tool tested on hospitals and machines NOT used to build it?"),
+    ("Per machine", "Are results reported per machine model, including ones like ours?"),
+    ("Two error types", "How often does it decline a true standard view, and how often does it name the wrong anatomy?"),
+    ("Annotations", "How does it handle calipers, text and annotations on saved frames?"),
+    ("Image cleaning", "Does a cleaning step remove the screen, text and calipers before analysis?"),
+    ("Confidence", "What does the confidence score mean on a new machine; when should the user take over?"),
+    ("Heat maps", "Are heat-map explanations validated against correctness, or only shown for reassurance?"),
+    ("Training data", "Was the training data checked for machine-label imbalance?"),
+    ("Silent pilot", "Can we run a silent local pilot on our own scans and machines first (ICMR 2023)?"),
+    ("Data protection", "How are data de-identified, stored and recorded (PC-PNDT Act, institutional rules)?"),
 ]
 
 
@@ -145,7 +146,7 @@ def checklist() -> None:
     fig, ax = plt.subplots(figsize=(6.8, 3.6))
     ax.axis("off")
     rows = [[str(i + 1), k, textwrap.fill(q, 72)] for i, (k, q) in enumerate(CHECKLIST)]
-    tab = ax.table(cellText=rows, colLabels=["#", "Item", "Question to ask before adopting a plane classifier"],
+    tab = ax.table(cellText=rows, colLabels=["#", "Item", "Question to ask the vendor before adopting a fetal-ultrasound AI tool"],
                    colWidths=[0.04, 0.22, 0.74], loc="upper left", cellLoc="left", colLoc="left")
     tab.auto_set_font_size(False)
     tab.set_fontsize(6.3)
@@ -156,7 +157,7 @@ def checklist() -> None:
         if r == 0:
             cell.set_text_props(weight="bold", color=INK)
             cell.set_facecolor("#efeee9")
-    ax.set_title("Pre-adoption checklist for fetal-ultrasound plane classifiers", fontsize=8, loc="left")
+    ax.set_title("Ten questions before adopting a fetal-ultrasound AI tool", fontsize=8, loc="left")
     save_all(fig, "review_fig4_checklist")
 
 
