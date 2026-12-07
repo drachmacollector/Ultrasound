@@ -87,3 +87,10 @@ scratch_*.py
 *.ICO
 *.svg
 *.SVG
+node_modules/
+
+# JAPI submission package: generated binaries (rebuild with scripts/manuscript/*; README and reports are tracked)
+submission/**/*.docx
+submission/**/*.pdf
+submission/**/Figures/
+results/figures/japi/*.tif

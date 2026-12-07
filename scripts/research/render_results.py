@@ -53,6 +53,9 @@ def fmt_value(v, mods: dict[str, str]) -> str:
     bare = "bare" in mods
     if isinstance(v, dict) and {"delta", "lo", "hi"} <= set(v):
         unit = " pp" if pct else ""
+        if "ci" in mods:   # journal style: brackets are reserved for references
+            return (f"{_num(v['delta'], dp, True, pct)}{unit} (95% CI {_num(v['lo'], dp, True, pct)} to "
+                    f"{_num(v['hi'], dp, True, pct)})")
         s = (f"{_num(v['delta'], dp, True, pct)}{unit} [{_num(v['lo'], dp, True, pct)}, "
              f"{_num(v['hi'], dp, True, pct)}]")
         if not bare and v.get("p_two_sided") is not None:
@@ -62,6 +65,9 @@ def fmt_value(v, mods: dict[str, str]) -> str:
         if v["point"] is None:
             return "n/a"
         unit = "%" if pct else ""
+        if "ci" in mods:   # journal style: brackets are reserved for references
+            return (f"{_num(v['point'], dp, pct=pct)}{unit} (95% CI {_num(v['lo'], dp, pct=pct)} to "
+                    f"{_num(v['hi'], dp, pct=pct)}{unit})")
         s = f"{_num(v['point'], dp, pct=pct)}{unit} [{_num(v['lo'], dp, pct=pct)}, {_num(v['hi'], dp, pct=pct)}]"
         if not bare and v.get("n_images") is not None:
             s += f" (n = {v['n_images']:,} images, {v['n_clusters']:,} patients)"

@@ -56,3 +56,11 @@ def test_paired_percent() -> None:
 def test_raw_integer_has_no_separators() -> None:
     assert rr.fmt_value(20261109, {"raw": ""}) == "20261109"
     assert rr.fmt_value(20261109, {}) == "20,261,109"
+
+
+def test_ci_modifier_uses_parentheses() -> None:
+    est = {"point": 81.74, "lo": 79.57, "hi": 83.92, "n_images": 10, "n_clusters": 5}
+    assert rr.fmt_value(est, {"dp": "0", "ci": ""}) == "82 (95% CI 80 to 84)"
+    d = {"delta": -0.063, "lo": -0.0804, "hi": -0.0474, "p_two_sided": 0.001}
+    assert rr.fmt_value(d, {"dp": "3", "ci": ""}) == "-0.063 (95% CI -0.080 to -0.047)"
+    assert rr.fmt_value({"point": 0.065, "lo": 0.053, "hi": 0.079}, {"pct": "", "ci": ""}) == "6.5% (95% CI 5.3 to 7.9%)"

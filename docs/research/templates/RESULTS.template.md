@@ -187,6 +187,21 @@ Full tables are in `results/tables/R5_primary.md`, `R5_evaluation.md` and `R5_fm
 
 Full tables: `results/tables/E9.md`, `E10.md`.
 
+## Post-hoc exploratory: clinician-facing summaries (R8: E12, E13, E14)
+
+- **Per 100 new-hospital scans (E13, legacy convnext_tiny, pooled external).**
+  - Correct: {{E13_per100.models.legacy_convnext_tiny.pooled_external.correct|dp=1,bare}}
+  - Declined ("Other" for a standard view): {{E13_per100.models.legacy_convnext_tiny.pooled_external.declined|dp=1,bare}}
+  - Wrong anatomy: {{E13_per100.models.legacy_convnext_tiny.pooled_external.wrong_anatomy|dp=1,bare}}
+  - Same model, FPDB test, correct: {{E13_per100.models.legacy_convnext_tiny.fpdb_test.correct|dp=1,bare}}
+  - B2 − B0 (convnext_tiny), declined: {{E13_per100.b2_minus_b0.convnext_tiny.pooled_external.declined|dp=1,bare}}; wrong anatomy: {{E13_per100.b2_minus_b0.convnext_tiny.pooled_external.wrong_anatomy|dp=1,bare}}
+- **Calipers on the saved frame (E12, mean of six legacy models, per 100 scans).**
+  - Added to FPDB test scans: answer changed {{E12.add.legacy.changed|dp=1,bare}}; correct → wrong {{E12.add.legacy.correct_to_wrong|dp=1,bare}}
+  - Removed from the {{E12.n_external_with_markers|raw}} external scans that carry them: answer changed {{E12.remove.legacy.changed|dp=1,bare}}; wrong → correct {{E12.remove.legacy.wrong_to_correct|dp=1,bare}}
+- **Silent-pilot sample sizes (E14, Wilson intervals; statistics only).** Expected 90 correct per 100: {{E14_pilot.precision.90.pm5}} scans for ±5 points. Zero wrong-anatomy errors in {{E14_pilot.zero_events_n.below_2}} scans bound the rate below 2 per 100.
+
+Full tables: `results/tables/E12.md`, `E13_per100.md`, `E14_pilot.md`.
+
 ## Deviations
 
 {{@deviations}}

@@ -78,4 +78,14 @@ python scripts/research/render_results.py --template docs/research/templates/KEY
 python scripts/research/make_figures.py                                                          # R6 study figures 3/7/8 + STUDY_FIGURES.md
 python scripts/research/check_orphan_json.py; check_evidence_table.py                            # R6 checks
 python scripts/research/render_results.py                                                        # R6
+python scripts/research/e12_caliper_stress.py --predict --score; e13_per100.py; e14_pilot_tables.py  # R8 clinician outputs
+python scripts/pilot_summary.py --sheet <scoring_sheet.csv> --min-correct 85 --max-wrong 2          # R8 silent-pilot summary
+python scripts/research/make_japi_figures.py                                                    # R8 JAPI figures (no text on images)
+python scripts/research/render_results.py --template docs/research/templates/JAPI_SUBMISSION.template.md --out docs/research/manuscript/JAPI_submission_v1.md
+node scripts/manuscript/build_japi_submission.js submission/JAPI_draft_v1                        # JAPI docx package (npm install in scripts/manuscript first)
+python scripts/manuscript/similarity_check.py --manuscript docs/research/manuscript/JAPI_submission_v1.md --out submission/JAPI_draft_v1/Similarity_precheck_report.md
+powershell -File scripts/manuscript/export_pdf.ps1 <in.docx> <out.pdf>                          # PDF via Word (run as a job with a timeout)
 ```
+JAPI manuscript rules (checked 2026-12-07; details in `submission/JAPI_draft_v1/README.md`): abstract ≤ 200 words, no
+abbreviations in title/headings/abstract; text ≤ 2,000 words; ≤ 40 Vancouver references cited as [n]; CIs as "(95% CI a to b)"
+(the `ci` renderer modifier) because brackets are for references; no text on figure images; tables without internal rules.
