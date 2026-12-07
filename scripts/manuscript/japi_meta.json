@@ -3,18 +3,18 @@
   "running_head": "Artificial Intelligence for Fetal Ultrasound",
   "authors": [
     {"name": "Nakul Bhadade", "orcid": "0009-0000-0011-6212", "corresponding": true,
-     "degree": "[highest academic degree]",
-     "affiliation": "[Designation], [Department], [Institution], [City], [State], India"},
+     "degree": "",
+     "affiliation": "B.Tech Student (Third Year), Computer Science and Engineering (Artificial Intelligence and Machine Learning), Indian Institute of Information Technology, Nagpur, Maharashtra, India"},
     {"name": "Minal Harde", "orcid": "0000-0003-3393-5091",
-     "degree": "[highest academic degree]",
-     "affiliation": "[Designation], [Department], [Institution], [City], [State], India"},
+     "degree": "MD, DNB [degrees to confirm]",
+     "affiliation": "Additional Professor, Department of Anaesthesiology, Topiwala National Medical College and BYL Nair Charitable Hospital, Mumbai, Maharashtra, India"},
     {"name": "Rakesh Bhadade", "orcid": "0000-0002-8567-3356",
-     "degree": "[highest academic degree]",
-     "affiliation": "[Designation], [Department], [Institution], [City], [State], India"}
+     "degree": "[degree to confirm]",
+     "affiliation": "Additional Professor, Department of Medicine, Topiwala National Medical College and BYL Nair Charitable Hospital, Mumbai, Maharashtra, India"}
   ],
   "corresponding": {
     "address": "[Full postal address with PIN code]",
-    "email": "[corresponding author email]",
-    "phone": "[phone number]"
+    "email": "nakulccs@gmail.com",
+    "phone": "+91 9967885464"
   }
 }

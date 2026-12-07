@@ -41,3 +41,32 @@ The full compliance table, the conflicts between JAPI's two instruction document
 ## 6. Open items (humans)
 
 See "Manual steps" in `submission/JAPI_draft_v1/README.md`: affiliations and contacts, declarations, AI disclosure, the repository link, the official plagiarism report, the copyright form, the Figure 3 licence question, and the citation details for references 18 and 26.
+
+## 7. Revision 2 (2026-12-07): India relevance, authors, readable PDF
+
+### India relevance
+- The Introduction now opens with the Indian setting:
+  - about 25 million births registered a year;
+  - the ultrasound equity gap;
+  - community health centres with about one-fifth of the specialists they need;
+  - MBBS doctors scanning after six months of PC-PNDT training.
+- The Introduction also cites the 2026 CDSCO medical-device-software guidance, which asks makers of AI software to show that it works across Indian populations.
+- A new section, "Why This Matters for India":
+  - explains why both kinds of failure hurt most in district and small private settings;
+  - cites an Indian gestational-age model (GARBH-Ini) whose error and image rejection rose at an external New Delhi centre, the same pattern as our audit.
+- Table 1 asks for Indian sites and a CDSCO licence. The take-home messages gain "Ask whether the tool was tested on Indian sites and on machines like yours."
+- Other text was trimmed to stay under 2,000 words (1,991 now). References were renumbered in order of first citation (33 in total).
+
+### Authors
+- Co-author designations and departments come from their February 2026 JAPI article. The ORCiDs match.
+- Degrees are marked "to confirm".
+
+### Readable PDF
+- `scripts/manuscript/build_readable_pdf.py` renders the same content (title page, abstract, text with figures and tables in place, references, declarations) as HTML and prints it with Edge. Layout: 10.5 pt Cambria, 1.5 line spacing, shaded abstract and take-home boxes, ruled tables, page numbers.
+- The submission docx files keep the JAPI layout.
+
+### Google Doc
+- The Google Doc was edited in place with minimal paragraph-level edits computed against the new review-copy docx. A re-read shows no remaining differences.
+
+### Next
+- `docs/research/plans/R9_INDIA_RELEVANCE.md` proposes a retrospective per-machine audit at TNMC & BYL Nair Hospital as the step that would most strengthen the paper for Indian readers. It is not started and needs IEC approval.

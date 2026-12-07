@@ -85,6 +85,7 @@ python scripts/research/render_results.py --template docs/research/templates/JAP
 node scripts/manuscript/build_japi_submission.js submission/JAPI_draft_v1                        # JAPI docx package (npm install in scripts/manuscript first)
 python scripts/manuscript/similarity_check.py --manuscript docs/research/manuscript/JAPI_submission_v1.md --out submission/JAPI_draft_v1/Similarity_precheck_report.md
 powershell -File scripts/manuscript/export_pdf.ps1 <in.docx> <out.pdf>                          # PDF via Word (run as a job with a timeout)
+python scripts/manuscript/build_readable_pdf.py                                                # reader-friendly review PDF via Edge (not submission layout)
 ```
 JAPI manuscript rules (checked 2026-12-07; details in `submission/JAPI_draft_v1/README.md`): abstract ≤ 200 words, no
 abbreviations in title/headings/abstract; text ≤ 2,000 words; ≤ 40 Vancouver references cited as [n]; CIs as "(95% CI a to b)"

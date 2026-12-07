@@ -17,7 +17,7 @@
 | `08_SANRA_Checklist.docx` | EQUATOR reporting checklist for narrative reviews | Upload → Reporting checklist |
 | `Figures/Figure_1-3.tif` (and `.png`) | 300 dpi figures; no titles or text on the images, panel letters only | Upload → Figure |
 | `REVIEW_COPY_with_figures_and_tables.docx` | Everything in one file, with tables and figures placed in the text. For the two reviewing physicians, **not for the portal** | — |
-| `JAPI_draft_v1_review_copy.pdf` | PDF of the review copy | — |
+| `JAPI_draft_v1_review_copy.pdf` | Reader-friendly PDF of the review copy (same content, own layout: 10.5 pt text, 1.5 spacing, figures and tables beside the text). **Not** in JAPI submission format | — |
 | `Similarity_precheck_report.md` | Local text-similarity pre-check (not the official plagiarism report) | — |
 | `counts.json` | Word, reference, table and figure counts | — |
 
@@ -33,11 +33,11 @@ Sources: *Author Instructions for JAPI* (japi.org/assets/files/Author Instructio
 | Double spacing, 1-inch margins, left aligned, Arial 12 pt, all pages numbered | Author Instructions | Applied to every file (A4 page) |
 | Title without abbreviations, stating the design | Author Instructions | "…: A Narrative Review with an Illustrative Audit of Public Datasets"; no abbreviations |
 | Running head ≤ 45 characters including spaces | Author Instructions | "Artificial Intelligence for Fetal Ultrasound" (44) |
-| Title page: full names, highest degrees, affiliations with address, ORCiDs, corresponding author | Author Instructions | Present; degrees and affiliations are placeholders |
+| Title page: full names, highest degrees, affiliations with address, ORCiDs, corresponding author | Author Instructions | Present. Affiliations of the co-authors checked against their 2026 JAPI article (PMID 41818074, ORCiDs match); degrees and the postal address still to confirm |
 | Authorship preferably restricted to three | Instruction to Contributors | Three authors |
 | Abstract ≤ 200 words for a review | Instruction to Contributors | 192 words, unstructured, no abbreviations |
 | 3–10 keywords, MeSH terms not already in the title | Instruction to Contributors | Six MeSH-based keywords; the portal needs at least three |
-| Text ≤ 2,000 words | Instruction to Contributors | 1,948 words (Introduction to Conclusion) |
+| Text ≤ 2,000 words | Instruction to Contributors | 1,991 words (Introduction to Conclusion), after adding the India section |
 | Abbreviations defined at first use; none in title, subheadings or abstract; numbers in words at the start of sentences | Instruction to Contributors | Checked |
 | References: Vancouver, numbered in order of citation, numbers in brackets in the text, ≤ 40 for a review, preferably not older than 1995, up to six authors then first three + et al., Index Medicus abbreviations, Indian references included | Instruction to Contributors | 26 references; all from 2017–2026 except the 1994 PC-PNDT Act (a statute); bracketed numbers; Indian and JAPI sources included [1, 5–8, 24–26] |
 | Tables: each on a separate page, double spaced, numbered in order of citation, brief title, footnotes for explanations, no internal horizontal or vertical rules, every table cited | Instruction to Contributors | Three tables, one per file; rules only above and below the header row and at the foot |
@@ -70,12 +70,12 @@ Sources: *Author Instructions for JAPI* (japi.org/assets/files/Author Instructio
 ## Manual steps before submission
 
 1. Two physician reviewers: read `JAPI_draft_v1_review_copy.pdf` (or the Google Doc) and comment.
-2. Fill in degrees, designations, departments, institutions, postal address, email and phone (`scripts/manuscript/japi_meta.json`, `docs/research/manuscript/japi/cover_letter.md`).
+2. Confirm the co-authors' degrees (Minal Harde "MD, DNB" comes from a third-party directory; Rakesh Bhadade's degree was not found online) and add the corresponding author's postal address with PIN code (`scripts/manuscript/japi_meta.json`). Designations and departments come from Bhadade R, Dongare N, Harde M, et al. J Assoc Physicians India 2026;74(2):68–73. Email and phone were supplied by the corresponding author.
 3. Complete conflicts of interest, funding, CRediT roles, acknowledgements and the AI disclosure (`docs/research/manuscript/japi/declarations.md`). Each author completes the ICMJE disclosure form.
 4. Add the public repository link for the code, scoring sheet and summary script (Data Availability Statement), and make the repository public.
 5. Ask the institutional ethics committee whether an exemption letter is needed for public de-identified data.
 6. **Figure 3:** its images come from FETAL_PLANES_DB and a benchmark released under CC BY-NC-SA 4.0 (the HC18 subset follows the HC18 challenge terms). JAPI publishes under CC BY-NC 4.0, and the "share-alike" term may conflict. Confirm reuse with the dataset owners, or replace Figure 3 with images under CC BY (as in Figure 1). Figure 1 uses the African dataset (CC BY 4.0).
-7. Check two references that are not journal articles: reference 18 (NeurIPS proceedings: no page range is printed in the proceedings) and reference 26 (PC-PNDT Act citation details).
+7. Check the references that are not journal articles: reference 25 (NeurIPS proceedings: no page range is printed in the proceedings) and references 1, 3, 4, 15 and 33 (government documents: report titles, years and gazette details; the 2024 Civil Registration System figure was checked only through a news report of it).
 8. Optional: search Scopus and Google Scholar as a supplement to the PubMed search (the search log notes this gap).
 9. Run the official plagiarism check and download the report.
 10. All authors sign the JAPI Copyright Statement and Transfer Form.
@@ -90,5 +90,5 @@ python scripts/research/make_japi_figures.py
 python scripts/research/render_results.py --template docs/research/templates/JAPI_SUBMISSION.template.md --out docs/research/manuscript/JAPI_submission_v1.md
 node scripts/manuscript/build_japi_submission.js submission/JAPI_draft_v1
 python scripts/manuscript/similarity_check.py --manuscript docs/research/manuscript/JAPI_submission_v1.md --out submission/JAPI_draft_v1/Similarity_precheck_report.md --extra <folder of JAPI article PDFs>
-powershell -File scripts/manuscript/export_pdf.ps1 submission/JAPI_draft_v1/REVIEW_COPY_with_figures_and_tables.docx submission/JAPI_draft_v1/JAPI_draft_v1_review_copy.pdf
+python scripts/manuscript/build_readable_pdf.py      # reader-friendly PDF via Edge (not submission format)
 ```

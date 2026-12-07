@@ -173,3 +173,22 @@ deviation: post hoc throughout (R8 plan).
 outputs: `docs/research/templates/JAPI_SUBMISSION.template.md` → `docs/research/manuscript/JAPI_submission_v1.md` (12 JSON files, 0 pending), `scripts/research/make_japi_figures.py` → `results/figures/japi/`, `scripts/manuscript/{build_japi_submission.js,export_pdf.ps1,similarity_check.py,japi_meta.json}`, `docs/research/manuscript/japi/{cover_letter,declarations,sanra_checklist}.md`, `submission/JAPI_draft_v1/` (docx and PDF are generated, not tracked; README and similarity report tracked), `docs/research/walkthroughs/R8_WALKTHROUGH.md`
 outcome: JAPI's Author Instructions, Instruction to Contributors, portal manual, copyright form and recent JAPI AI articles were read. The manuscript meets the stricter limits (abstract 192 of 200 words; text 1,948 of 2,000; 26 of 40 references; three authors) and the newer layout rules. The local similarity pre-check found no shared run of 8 or more words apart from an institution name. A Google Doc copy was created in the corresponding author's Drive. New `ci` renderer modifier with a test; RESULTS.md has an R8 section, so the orphan check is clean; all tests pass.
 deviation: the older 16-page limit cannot be met with double spacing; it is flagged for the authors in the submission README.
+
+## 2026-12-07 — R8: JAPI draft v1, revision 2 (India relevance, authors, readable PDF)
+outputs: template and rendered manuscript; `scripts/manuscript/{japi_meta.json,build_readable_pdf.py,build_japi_submission.js}`; `docs/research/manuscript/japi/cover_letter.md`; `docs/research/plans/R9_INDIA_RELEVANCE.md` (proposal only); submission README and similarity report
+outcome:
+- The manuscript gains a "Why This Matters for India" section and an India-first Introduction. Seven new references (33 in total), each checked against its source:
+  - the 2024 Civil Registration System births figure;
+  - Health Dynamics of India 2022–23 for the CHC specialist shortfall;
+  - the PC-PNDT six-month training rules (G.S.R. 14(E), 9 January 2014);
+  - the CDSCO guidance on medical device software (CDSCO/MD/GD/MDSW/01/2026);
+  - the GARBH-Ini GAUGE model, whose external error and rejection rate rose at a New Delhi site;
+  - an Indian neural tube defect model;
+  - an industry model trained partly on Indian scans.
+- Counts: text 1,991 of 2,000 words; abstract 192.
+- Co-author designations come from PubMed (Additional Professors, TNMC & BYL Nair Ch. Hospital; their ORCiDs match). The corresponding author's email and phone were supplied by him.
+- Similarity pre-check: 0.2% (the PC-PNDT Act name).
+- The review PDF is now a reader-friendly HTML→PDF render (13 pages), not the submission layout.
+- The Google Doc was updated in place with minimal paragraph edits; a re-read diff against the new review-copy docx shows no differences.
+
+deviation: none to the study. Degrees of both co-authors and the postal address remain to be confirmed (submission README).
