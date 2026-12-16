@@ -70,3 +70,7 @@ See "Manual steps" in `submission/JAPI_draft_v1/README.md`: affiliations and con
 
 ### Next
 - `docs/research/plans/R9_INDIA_RELEVANCE.md` proposes a retrospective per-machine audit at TNMC & BYL Nair Hospital as the step that would most strengthen the paper for Indian readers. It is not started and needs IEC approval.
+
+## JAPI draft v2 (16 December 2026)
+
+Draft v2 answers the co-author review and re-aims the paper at physicians who scan at the bedside in medical intensive care units and critical care units. The main text drops statistical and machine-learning terms in favour of results "per 100 scans"; the details reviewers asked for (label harmonisation, the six designs, training settings, how declines arise, the bootstrap, balanced-accuracy results) are in a Supplementary Appendix rendered from the same JSON files. Text: 1,806 words (1,995 with the abstract). Point-by-point changes: `submission/JAPI_draft_v2/REVISION_NOTES_v2.md`. A Google Doc styled like a published MAHAJAPI review was created for the co-authors from `scripts/manuscript/build_gdoc_styled.js`; the submission files keep JAPI's own format.

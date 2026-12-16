@@ -10,7 +10,9 @@
 // double spacing, 1-inch margins, left aligned, all pages numbered; title page, main text, each table,
 // declarations and figures as separate files; references as numbers in brackets; tables without internal rules.
 //
-// Usage (repo root):  node scripts/manuscript/build_japi_submission.js [outDir]
+// Usage (repo root):  node scripts/manuscript/build_japi_submission.js [outDir] [--version v2]
+//   v1 (default): JAPI_submission_v1.md + japi/{cover_letter,declarations,sanra_checklist}.md
+//   v2:           JAPI_submission_v2.md + japi/*_v2.md, plus 09_Supplementary_Appendix.docx
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -20,8 +22,14 @@ const {
 } = require("docx");
 
 const ROOT = process.cwd();
-const OUT = path.resolve(process.argv[2] || "submission/JAPI_draft_v1");
-const MS = "docs/research/manuscript/JAPI_submission_v1.md";
+const ARGS = process.argv.slice(2);
+const vi = ARGS.indexOf("--version");
+const VERSION = vi >= 0 ? ARGS[vi + 1] : "v1";
+const POS = ARGS.filter((a, i) => !a.startsWith("--") && (vi < 0 || i !== vi + 1));
+const OUT = path.resolve(POS[0] || `submission/JAPI_draft_${VERSION}`);
+const MS = `docs/research/manuscript/JAPI_submission_${VERSION}.md`;
+const SFX = VERSION === "v1" ? "" : `_${VERSION}`;
+const JAPI = (name) => `docs/research/manuscript/japi/${name}${SFX}.md`;
 const META = JSON.parse(fs.readFileSync("scripts/manuscript/japi_meta.json", "utf8"));
 const FIG_DIR = "results/figures/japi";
 const FONT = "Arial";
@@ -220,6 +228,7 @@ function main() {
     heading("Manuscript Details"),
     para(`Words in abstract: ${counts.abstract} (limit 200)`),
     para(`Words in main text (Introduction to Conclusion): ${counts.body} (limit 2000)`),
+    ...(VERSION === "v1" ? [] : [para(`Words in abstract and main text together: ${counts.abstract + counts.body} (excluding references, tables, figure legends and the Supplementary Appendix)`)]),
     para(`References: ${counts.refs} (limit 40) · Tables: ${counts.tables} · Figures: ${counts.figures}`),
     para(`**Keywords:** ${keywords}`),
   ];
@@ -257,19 +266,24 @@ function main() {
     },
   }));
   review.push(new Paragraph({ children: [new PageBreak()] }));
-  review.push(...mdToChildren(sub(fs.readFileSync("docs/research/manuscript/japi/declarations.md", "utf8"))));
+  review.push(...mdToChildren(sub(fs.readFileSync(JAPI("declarations"), "utf8"))));
+  if (parts.supplement) {
+    review.push(new Paragraph({ children: [new PageBreak()] }));
+    review.push(...mdToChildren(parts.supplement));
+  }
 
   // ---- write
   return Promise.all([
-    write(doc(mdToChildren(sub(fs.readFileSync("docs/research/manuscript/japi/cover_letter.md", "utf8")))), "01_Cover_Letter.docx"),
+    write(doc(mdToChildren(sub(fs.readFileSync(JAPI("cover_letter"), "utf8")))), "01_Cover_Letter.docx"),
     write(doc(tp), "02_Title_Page.docx"),
     write(doc(mainChildren), "03_Main_Manuscript_Blinded.docx"),
     write(doc(tableDocs[0]), "04_Table_1.docx"),
     write(doc(tableDocs[1]), "05_Table_2.docx"),
     write(doc(tableDocs[2]), "06_Table_3.docx"),
-    write(doc(mdToChildren(sub(fs.readFileSync("docs/research/manuscript/japi/declarations.md", "utf8")))), "07_Declarations.docx"),
-    write(doc(mdToChildren(sub(fs.readFileSync("docs/research/manuscript/japi/sanra_checklist.md", "utf8"))),
+    write(doc(mdToChildren(sub(fs.readFileSync(JAPI("declarations"), "utf8")))), "07_Declarations.docx"),
+    write(doc(mdToChildren(sub(fs.readFileSync(JAPI("sanra_checklist"), "utf8"))),
           ), "08_SANRA_Checklist.docx"),
+    ...(parts.supplement ? [write(doc(mdToChildren(parts.supplement)), "09_Supplementary_Appendix.docx")] : []),
     write(doc(review), "REVIEW_COPY_with_figures_and_tables.docx"),
   ]).then(() => {
     for (const n of [1, 2, 3]) for (const ext of ["tif", "png"])

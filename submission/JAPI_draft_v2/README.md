@@ -1,0 +1,68 @@
+# JAPI submission package: draft v2
+
+**Manuscript:** Will an Artificial Intelligence Fetal Ultrasound Tool Work on Our Machines? A Narrative Review for Critical Care Physicians with an Illustrative Audit of Public Datasets
+**Article type (portal):** Review Articles → Narrative Review
+**Authors:** Nakul Bhadade (corresponding), Minal Harde, Rakesh Bhadade
+**Status:** second draft, revised after the review by Dr. Rakesh Bhadade (`submission/Nakul Review.docx`) and the corresponding author's instructions of 16 December 2026. Not yet ready to submit (see "Manual steps"). Draft v1 is unchanged in `submission/JAPI_draft_v1/`.
+
+## Files
+
+| File | What it is | Portal tab / file type |
+|---|---|---|
+| `01_Cover_Letter.docx` | Letter to the Editor-in-Chief, now framed around MICU and CCU physicians | CL and Forms → Cover letter |
+| `02_Title_Page.docx` | Title, running head, authors, affiliations, ORCiDs, corresponding author, word counts | Upload → Title page |
+| `03_Main_Manuscript_Blinded.docx` | Title, abstract, keywords, text, references, figure legends; no author information | Upload → Manuscript |
+| `04_Table_1.docx`, `05_Table_2.docx`, `06_Table_3.docx` | One table per file | Upload → Table |
+| `07_Declarations.docx` | Ethics, consent, data availability, pre-registration, conflicts, funding, CRediT, acknowledgements, AI declaration, ORCiDs | Upload → Declarations |
+| `08_SANRA_Checklist.docx` | EQUATOR reporting checklist for narrative reviews | Upload → Reporting checklist |
+| `09_Supplementary_Appendix.docx` | **New.** Technical details the reviewer asked for (datasets and labels, the six model designs, training settings, how declines arise, statistics, balanced-accuracy results). Kept out of the main text so that physicians can read it without machine-learning background | Upload → Supplementary file (see note below) |
+| `Figures/Figure_1-3.tif` (and `.png`) | Unchanged from v1: 300 dpi, no text on the images, panel letters only | Upload → Figure |
+| `REVIEW_COPY_with_figures_and_tables.docx` | Everything in one file for the co-authors, with the supplement at the end. **Not for the portal** | — |
+| `not_for_submission/JAPI_draft_v2_GoogleDoc_styled.docx` | Source of the Google Doc, laid out like a published MAHAJAPI review (two columns, serif title, small-caps headings, superscript citations). **Not for the portal** | — |
+| `Similarity_precheck_report.md` | Local text-similarity pre-check (0.2%; only the name of the PC-PNDT Act) | — |
+| `counts.json` | Word, reference, table and figure counts | — |
+
+**Google Doc for the co-authors:** "JAPI draft v2 (co-author working copy): AI fetal ultrasound tools for critical care physicians" in the corresponding author's Drive (document id `1t9pKknUUEwVdDEoZxBpd-9WJUqRivvGfDfYYnZbRuZQ`). Its styling follows the MAHAJAPI sample; it carries no journal name, dates or DOI, because the paper is unpublished. The v1 Google Doc is unchanged.
+
+**Supplementary file.** Neither JAPI instruction document mentions supplementary material, and neither forbids it. If the portal has no slot for it, upload it with the manuscript as an additional file and mention it in the cover letter, or move it to the public repository and change "Supplementary Appendix" in the text to the repository link.
+
+## Word count (how it was counted)
+
+Words are counted as whitespace-separated tokens containing a letter or digit, after removing Markdown symbols (the same rule as v1, implemented in `build_japi_submission.js`). Numbers and confidence intervals count as words.
+
+| Part | v1 | v2 |
+|---|---|---|
+| Abstract | 192 | **189** (limit 200) |
+| Main text, Introduction to Conclusion (includes Methods, take-home messages and Limitations) | 1,991 | **1,806** (limit 2,000) |
+| Abstract + main text | 2,183 | **1,995** |
+| Figure legends (not counted towards the limit) | 302 | 310 |
+| Tables, including footnotes (not counted) | 643 | 762 |
+| Supplementary Appendix (not counted) | — | about 1,000 |
+| References | 33 | 33 (limit 40) |
+
+The *Instruction to Contributors* says "The article should not exceed 2000 words" without saying what is counted. v2 meets both readings: the main text alone (1,806) and the abstract plus main text (1,995) are under 2,000. References, tables, legends and the supplement are excluded, as is usual. The 16-page limit (including figures and tables) still cannot be met with the required double spacing.
+
+## Compliance with JAPI rules
+
+Unchanged from v1 (see `submission/JAPI_draft_v1/README.md`), re-checked on 16 December 2026 against *Instruction to Contributors* and *Author Instructions for JAPI* (japi.org): Word files, one component per file; A4, Arial 12 pt, double spacing, 1-inch margins, left aligned, numbered pages; title without abbreviations and stating the design; running head 44 characters; abstract ≤ 200 words, unstructured, no abbreviations; 3–10 MeSH keywords not in the title (now seven: Deep learning; Ultrasonography, prenatal; Point-of-care systems; Intensive care units; Pregnancy complications; Validation study; India); abbreviations defined at first use and not used at the start or end of sentences; Vancouver references in brackets, numbered in order of first citation (checked by script: 33 listed, all cited, in order), Indian and JAPI references included; tables without internal rules; figure legends on a separate page; declarations as a separate file.
+
+## Manual steps before submission
+
+1. Co-authors: read the Google Doc and comment.
+2. Confirm degrees: Minal Harde ("MD, DNB" from a third-party directory) and Rakesh Bhadade (not found). Add the corresponding author's postal address with PIN code (`scripts/manuscript/japi_meta.json`).
+3. Complete in `docs/research/manuscript/japi/declarations_v2.md`: conflicts of interest, funding, CRediT roles, acknowledgements, previous presentation, and whether the ethics committee wants an exemption letter. Each author completes the ICMJE form.
+4. Check the AI declaration wording (see "Open questions" in the revision notes).
+5. Make the repository public and add its link to the Data Availability Statement.
+6. Figure 3 licence (CC BY-NC-SA source images): confirm reuse or replace (as in v1).
+7. Run the official plagiarism check (iThenticate, Turnitin or DrillBit) on `03_Main_Manuscript_Blinded.docx` and upload the report.
+8. All authors sign the JAPI copyright form and confirm co-authorship through the portal email.
+
+## Rebuilding
+
+```
+python scripts/research/render_results.py --template docs/research/templates/JAPI_SUBMISSION_v2.template.md --out docs/research/manuscript/JAPI_submission_v2.md
+node scripts/manuscript/build_japi_submission.js submission/JAPI_draft_v2 --version v2
+node scripts/manuscript/build_gdoc_styled.js        # styled .docx for the Google Doc (upload converts it)
+python scripts/manuscript/similarity_check.py --manuscript docs/research/manuscript/JAPI_submission_v2.md --out submission/JAPI_draft_v2/Similarity_precheck_report.md
+```
+All study numbers are rendered from `results/json`; none are typed by hand. The v1 build is unchanged (`node scripts/manuscript/build_japi_submission.js` without `--version`).
