@@ -88,5 +88,8 @@ powershell -File scripts/manuscript/export_pdf.ps1 <in.docx> <out.pdf>          
 python scripts/manuscript/build_readable_pdf.py                                                # reader-friendly review PDF via Edge (not submission layout)
 ```
 JAPI manuscript rules (checked 2026-12-07; details in `submission/JAPI_draft_v1/README.md`): abstract ≤ 200 words, no
-abbreviations in title/headings/abstract; text ≤ 2,000 words; ≤ 40 Vancouver references cited as [n]; CIs as "(95% CI a to b)"
-(the `ci` renderer modifier) because brackets are for references; no text on figure images; tables without internal rules.
+abbreviations in title/headings/abstract; text ≤ 2,000 words; ≤ 40 Vancouver references; CIs as "(95% CI a to b)"
+(the `ci` renderer modifier); no text on figure images; tables without internal rules. v1 cites as [n] in the sentence. From v2
+(user's request, 2026-12-17) citations go after the sentence's full stop as one group, written `.[1,2]`/`.[5-11]` in the markdown
+(hyphen for 3+ consecutive), rendered as superscript links to the reference; PubMed-indexed references are PubMed's "Cite" (NLM)
+text verbatim (NCBI citation exporter), others in NLM order from the publisher's own citation details.

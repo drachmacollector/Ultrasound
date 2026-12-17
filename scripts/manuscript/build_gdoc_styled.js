@@ -1,14 +1,16 @@
 // scripts/manuscript/build_gdoc_styled.js
 //
-// Builds a .docx of the JAPI v2 draft laid out like a published MAHAJAPI review article, for upload to
-// Google Drive (converted to an editable Google Doc for the co-authors). This file is NOT a submission file:
-// the submission package (build_japi_submission.js) follows JAPI's own rules (Arial 12, double spacing).
+// Builds a .docx of the JAPI v2 draft laid out like a published JAPI article, for upload to Google Drive
+// (converted to an editable Google Doc for the co-authors). This file is NOT a submission file: the submission
+// package (build_japi_submission.js) follows JAPI's own rules (Arial 12, double spacing).
 //
-// Look taken from the MAHAJAPI sample (submission/sample paper): "REVIEW ARTICLE" label on a gold band, serif
-// title, authors, shaded abstract box with keywords, two-column body in a humanist sans, small-caps bold
-// section headings, superscript citation numbers, tables with rules only above and below the header row and
-// at the foot (bold "Table n:" caption, italic column heads), running head in italic serif with a rule,
-// end matter (Acknowledgment, Authors' Contribution, AI Declaration) before the references.
+// Look taken from published JAPI articles (submission/sample paper/JAPI, 2024-2026): US Letter, white
+// "REVIEW ARTICLE" on a navy band, navy Times title, shaded (#D5D6E2) abstract box with keywords, three-column
+// body in a Myriad-like sans (Source Sans Pro) at 9 pt, navy small-caps bold headings, superscript citations
+// after the full stop that link to their reference, tables with a shaded header row and italic column heads,
+// centred serif running head with a rule, navy footer band, 7.5 pt references.
+// The live Google Doc was restyled in place through the Docs API on 17 December 2026 (same link); this script
+// reproduces that look for a fresh upload.
 // Publication metadata (received/accepted dates, DOI, journal footer, "How to cite") is deliberately left out:
 // this is an unpublished draft.
 //
@@ -18,7 +20,7 @@ const fs = require("fs");
 const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, BorderStyle,
-  AlignmentType, Header, Footer, PageNumber, PageBreak, SectionType, ShadingType, LineRuleType,
+  AlignmentType, Header, Footer, PageNumber, PageBreak, SectionType, ShadingType, LineRuleType, Bookmark, InternalHyperlink,
 } = require("docx");
 
 const OUT = path.resolve(process.argv[2] || "submission/JAPI_draft_v2/not_for_submission/JAPI_draft_v2_GoogleDoc_styled.docx");
@@ -27,25 +29,24 @@ const DECL = "docs/research/manuscript/japi/declarations_v2.md";
 const META = JSON.parse(fs.readFileSync("scripts/manuscript/japi_meta.json", "utf8"));
 const FIG_DIR = "results/figures/japi";
 
-const SANS = "PT Sans";          // humanist sans close to the journal's body face
-const SERIF = "Crimson Text";    // old-style serif close to the journal's title face
+const SANS = "Source Sans Pro";  // open counterpart of the journal's Myriad Pro
+const SERIF = "Times New Roman"; // the journal's title face
 const INK = "231F20";
-const GOLD = "F2B233";
-const CREAM = "FBF1E3";
-const BODY = 20;                 // half-points: 10 pt
-const PAGE_W = 11906, PAGE_H = 16838, MX = 1000, MT = 1080, MB = 1000;   // A4
+const NAVY = "081F57", BAND = "323D6E", SHADE = "D5D6E2", LINKC = "2B318F";
+const BODY = 18;                 // half-points: 9 pt
+const PAGE_W = 12240, PAGE_H = 15840, MX = 720, MT = 1000, MB = 920;   // US Letter
 const TEXT_W = PAGE_W - 2 * MX;
-const COL_GAP = 400;
-const COL_W = (TEXT_W - COL_GAP) / 2;
+const COL_GAP = 260;
 
 // ------------------------------------------------------------------------------- text helpers
 const minus = (s) => s.replace(/(^|[\s(])-(?=\d)/g, "$1−");
 
-// inline markdown (**bold**, *italic*) plus citations "[1]", "[5–7]", "[3,4]" -> superscript, journal style
+// inline markdown (**bold**, *italic*) plus citations "[1,2]" / "[5-11]" (after the full stop in the source)
+// -> superscript numbers in the journal's link colour, each number linked to its reference bookmark
 function runs(s, base = {}, { cite = true } = {}) {
   s = minus(s);
   const out = [];
-  const re = /(\*\*[^*]+\*\*|\*[^*]+\*| ?\[\d+(?:[–,-]\d+)*\])/g;
+  const re = /(\*\*[^*]+\*\*|\*[^*]+\*|\[\d+(?:[,-]\d+)*\])/g;
   let last = 0, m;
   const push = (text, extra = {}) => out.push(new TextRun({ text, font: SANS, size: BODY, color: INK, ...base, ...extra }));
   while ((m = re.exec(s))) {
@@ -53,15 +54,20 @@ function runs(s, base = {}, { cite = true } = {}) {
     const tok = m[0];
     if (tok.startsWith("**")) push(tok.slice(2, -2), { bold: true });
     else if (tok.startsWith("*")) push(tok.slice(1, -1), { italics: true });
-    else if (cite) push(tok.trim().slice(1, -1), { superScript: true });
-    else push(tok);
+    else if (cite) {
+      for (const part of tok.slice(1, -1).split(/([,-])/)) {
+        if (!part) continue;
+        const r = new TextRun({ text: part, superScript: true, font: SANS, size: BODY, color: LINKC, ...base, bold: false, italics: false });
+        out.push(/^\d+$/.test(part) ? new InternalHyperlink({ anchor: `ref_${part}`, children: [r] }) : r);
+      }
+    } else push(tok);
     last = m.index + tok.length;
   }
   if (last < s.length) push(s.slice(last));
   return out;
 }
 
-const SPACING = { line: 264, lineRule: LineRuleType.AUTO, before: 0, after: 0 };
+const SPACING = { line: 270, lineRule: LineRuleType.AUTO, before: 0, after: 0 };
 
 function bodyPara(s, { indent = true, after = 0 } = {}) {
   return new Paragraph({ children: runs(s), alignment: AlignmentType.JUSTIFIED,
@@ -71,7 +77,7 @@ function bodyPara(s, { indent = true, after = 0 } = {}) {
 // small-caps bold section heading, as in the journal
 function heading(s, { before = 240 } = {}) {
   return new Paragraph({ keepNext: true, spacing: { before, after: 80 },
-    children: [new TextRun({ text: s, font: SANS, size: 24, bold: true, smallCaps: true, color: INK, characterSpacing: 6 })] });
+    children: [new TextRun({ text: s, font: SANS, size: 23, bold: true, smallCaps: true, color: NAVY })] });
 }
 
 function subheading(s) {
@@ -118,7 +124,7 @@ function blocks(md) {
 
 // ------------------------------------------------------------------------------- tables (journal style)
 const NONE = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
-const RULE = { style: BorderStyle.SINGLE, size: 6, color: INK };
+const RULE = { style: BorderStyle.SINGLE, size: 4, color: "7F7F7F" };
 
 function journalTable(md, widthTotal, fracs) {
   const bl = blocks(md);
@@ -139,12 +145,13 @@ function journalTable(md, widthTotal, fracs) {
         width: { size: widths[ci], type: WidthType.DXA },
         borders: { top: ri === 0 ? RULE : NONE, bottom: ri === 0 || ri === rows.length - 1 ? RULE : NONE, left: NONE, right: NONE },
         margins: { top: 30, bottom: 30, left: 60, right: 60 },
+        shading: ri === 0 ? { type: ShadingType.CLEAR, fill: SHADE, color: "auto" } : undefined,
         children: [new Paragraph({ spacing: { line: 240, before: 0, after: 0 },
-          children: runs(c, { size: sz, ...(ri === 0 ? { italics: true } : {}) }) })],
+          children: runs(c, { size: 16, ...(ri === 0 ? { italics: true } : {}) }) })],
       })) })),
   });
   const foot = notes.map((n) => new Paragraph({ spacing: { before: 40, after: 0, line: 240 },
-    children: runs(n, { size: 16, italics: true }) }));
+    children: runs(n, { size: 15 }) }));
   return [caption, table, ...foot, new Paragraph({ spacing: { after: 120 }, children: [] })];
 }
 
@@ -159,21 +166,21 @@ function figure(n, legend, maxWpx) {
     new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 160, after: 60 },
       children: [new ImageRun({ type: "png", data, transformation: { width: Math.round(w * s), height: Math.round(h * s) } })] }),
     new Paragraph({ spacing: { before: 0, after: 160, line: 240 }, children: [
-      new TextRun({ text: `Figure ${n}: `, font: SANS, size: 17, bold: true, color: INK }),
+      new TextRun({ text: `Fig. ${n}: `, font: SANS, size: 17, bold: true, color: INK }),
       ...runs([lab, ...rest].join(" "), { size: 17 })] }),
   ];
 }
 
 // ------------------------------------------------------------------------------- header / footer
-const runningHead = new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT,
+const runningHead = new Header({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
   border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: "7F7F7F", space: 2 } },
-  children: [new TextRun({ text: META.running_head, font: SERIF, size: 19, italics: true, color: "404040" })] })] });
+  children: [new TextRun({ text: META.running_head, font: SERIF, size: 20, color: "000000" })] })] });
 const emptyHead = new Header({ children: [new Paragraph({ children: [] })] });
-const foot = new Footer({ children: [new Paragraph({ alignment: AlignmentType.LEFT,
-  border: { top: { style: BorderStyle.SINGLE, size: 4, color: "BFBFBF", space: 2 } },
+const foot = new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT,
+  shading: { type: ShadingType.CLEAR, fill: BAND, color: "auto" },
   children: [
-    new TextRun({ children: [PageNumber.CURRENT], font: SANS, size: 17, bold: true, color: INK }),
-    new TextRun({ text: "     Draft version 2 for co-author review. Not for citation or circulation.", font: SANS, size: 16, italics: true, color: "595959" })] })] });
+    new TextRun({ children: [PageNumber.CURRENT], font: SANS, size: 17, bold: true, color: "FFFFFF" }),
+    new TextRun({ text: "   |   Draft manuscript for co-author review, version 2. Not for citation or circulation.", font: SANS, size: 17, bold: true, color: "FFFFFF" })] })] });
 
 function section(children, { cols = 1, first = false } = {}) {
   return {
@@ -205,50 +212,50 @@ function main() {
   const declSec = (name) => decl.split(`## ${name}`)[1].split("\n## ")[0].trim();
 
   const A = META.authors;
-  const sup = (t) => new TextRun({ text: t, superScript: true, font: SANS, size: 22, color: INK });
+  const sup = (t) => new TextRun({ text: t, superScript: true, font: SANS, size: 20, color: INK });
 
   // ---- first page, full width: label, title, authors, status line, abstract box
   const top = [
-    new Paragraph({ spacing: { before: 0, after: 200 }, shading: { type: ShadingType.CLEAR, fill: GOLD, color: "auto" },
-      indent: { right: Math.round(TEXT_W * 0.18) },
-      children: [new TextRun({ text: "REVIEW ARTICLE", font: SANS, size: 22, bold: true, color: INK, characterSpacing: 20 })] }),
-    new Paragraph({ spacing: { before: 0, after: 200, line: 252 }, indent: { right: 900 },
-      children: [new TextRun({ text: title, font: SERIF, size: 44, color: INK })] }),
-    new Paragraph({ spacing: { before: 0, after: 80 }, children: A.flatMap((a, i) => [
-      ...(i ? [new TextRun({ text: ", ", font: SANS, size: 22, color: INK })] : []),
-      new TextRun({ text: a.name, font: SANS, size: 22, color: INK }), sup(String(i + 1)), ...(a.corresponding ? [sup("*")] : [])]) }),
-    new Paragraph({ spacing: { before: 0, after: 240 }, children: [
-      new TextRun({ text: "Draft version 2 for co-author review, 16 December 2026. Not submitted, not peer reviewed.", font: SANS, size: 18, italics: true, color: "595959" })] }),
+    new Paragraph({ spacing: { before: 0, after: 200 }, shading: { type: ShadingType.CLEAR, fill: BAND, color: "auto" },
+      children: [new TextRun({ text: "REVIEW ARTICLE", font: SANS, size: 21, bold: true, color: "FFFFFF" })] }),
+    new Paragraph({ spacing: { before: 0, after: 160, line: 240 },
+      children: [new TextRun({ text: title, font: SERIF, size: 38, color: NAVY })] }),
+    new Paragraph({ spacing: { before: 0, after: 60 }, children: A.flatMap((a, i) => [
+      ...(i ? [new TextRun({ text: ", ", font: SANS, size: 20, color: INK })] : []),
+      new TextRun({ text: a.name, font: SANS, size: 20, color: INK }), sup(String(i + 1)), ...(a.corresponding ? [sup("*")] : [])]) }),
+    new Paragraph({ spacing: { before: 0, after: 200 }, children: [
+      new TextRun({ text: "Draft version 2 for co-author review, 17 December 2026. Not submitted, not peer reviewed.", font: SANS, size: 17, italics: true, color: "000000" })] }),
     new Table({
       width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: [TEXT_W],
       borders: { top: NONE, bottom: NONE, left: NONE, right: NONE, insideHorizontal: NONE, insideVertical: NONE },
       rows: [new TableRow({ children: [new TableCell({
         width: { size: TEXT_W, type: WidthType.DXA },
-        shading: { type: ShadingType.CLEAR, fill: CREAM, color: "auto" },
+        shading: { type: ShadingType.CLEAR, fill: SHADE, color: "auto" },
         borders: { top: NONE, bottom: NONE, left: NONE, right: NONE },
-        margins: { top: 160, bottom: 160, left: 200, right: 200 },
+        margins: { top: 180, bottom: 180, left: 200, right: 200 },
         children: [
-          new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: "Abstract", font: SANS, size: 24, bold: true, smallCaps: true, color: INK, characterSpacing: 6 })] }),
-          new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { ...SPACING, after: 80 }, children: runs(abstract, { size: 20 }) }),
+          new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: "Abstract", font: SANS, size: 23, bold: true, smallCaps: true, color: NAVY })] }),
+          new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { ...SPACING, after: 80 }, children: runs(abstract, { size: 17 }) }),
           new Paragraph({ alignment: AlignmentType.LEFT, spacing: { ...SPACING }, children: [
-            new TextRun({ text: "Keywords: ", font: SANS, size: 20, bold: true, color: INK }),
-            new TextRun({ text: keywords.replace(/;/g, ",") + ".", font: SANS, size: 20, color: INK })] }),
+            new TextRun({ text: "Keywords: ", font: SANS, size: 17, bold: true, color: INK }),
+            new TextRun({ text: keywords.replace(/;/g, ",") + ".", font: SANS, size: 17, color: INK })] }),
         ] })] })],
     }),
     new Paragraph({ spacing: { after: 120 }, children: [] }),
   ];
 
   // ---- affiliation box (sits in the column after the Introduction, as in the journal's first page)
-  const ruleTop = { top: { style: BorderStyle.SINGLE, size: 8, color: INK, space: 4 } };
-  const ruleBot = { bottom: { style: BorderStyle.SINGLE, size: 8, color: INK, space: 4 } };
+  const ruleTop = {};
+  const ruleBot = {};
+  const BOX = { type: ShadingType.CLEAR, fill: SHADE, color: "auto" };
   const corr = A.find((a) => a.corresponding);
-  const infoP = (label, text, border = {}) => new Paragraph({ spacing: { before: 0, after: 60, line: 240 }, border,
-    children: [...(label ? [new TextRun({ text: label, font: SANS, size: 18, bold: true, color: INK })] : []),
-      new TextRun({ text, font: SANS, size: 18, color: INK })] });
+  const infoP = (label, text, border = {}) => new Paragraph({ spacing: { before: 0, after: 0, line: 240 }, border, shading: BOX,
+    children: [...(label ? [new TextRun({ text: label, font: SANS, size: 15, bold: true, color: INK })] : []),
+      new TextRun({ text, font: SANS, size: 15, color: INK })] });
   const info = [
-    new Paragraph({ spacing: { before: 200, after: 60 }, border: ruleTop, children: A.flatMap((a, i) => [
-      new TextRun({ text: String(i + 1), superScript: true, font: SANS, size: 18 }),
-      new TextRun({ text: `${a.affiliation}${i < A.length - 1 ? "; " : ""}`, font: SANS, size: 18, color: INK })]) }),
+    new Paragraph({ spacing: { before: 200, after: 0 }, shading: BOX, children: A.flatMap((a, i) => [
+      new TextRun({ text: String(i + 1), superScript: true, font: SANS, size: 15 }),
+      new TextRun({ text: `${a.affiliation}${i < A.length - 1 ? "; " : ""}`, font: SANS, size: 15, color: INK })]) }),
     infoP("Corresponding Author: ", `${corr.name}, ${corr.affiliation}, Phone: ${META.corresponding.phone}, e-mail: ${META.corresponding.email}`),
     infoP("Source of support: ", declSec("Source of Support (Funding)")),
     infoP("Conflict of interest: ", declSec("Conflict of Interest"), ruleBot),
@@ -258,7 +265,7 @@ function main() {
   // ---- body, two columns, with full-width breaks for figures and Table 1
   const sections = [section(top, { first: true })];
   let col = [];
-  const flushCols = () => { if (col.length) sections.push(section(col, { cols: 2 })); col = []; };
+  const flushCols = () => { if (col.length) sections.push(section(col, { cols: 3 })); col = []; };
   const wide = (children) => { flushCols(); sections.push(section(children)); };
   const afterSection = {   // full-width blocks placed at the end of the section that first cites them
     "How the Software Reads a Fetal Scan": () => figure(1, legends["1"], 600),
@@ -297,8 +304,9 @@ function main() {
   col.push(heading("References"));
   for (const r of refs) {
     const [, n, text] = r.match(/^(\d+)\. (.+)$/);
-    col.push(new Paragraph({ spacing: { before: 0, after: 30, line: 228 }, indent: { left: 300, hanging: 300 },
-      children: [new TextRun({ text: `${n}. `, font: SANS, size: 16, color: INK }), ...runs(text, { size: 16 }, { cite: false })] }));
+    col.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { before: 0, after: 10, line: 226 }, indent: { left: 280, hanging: 280 },
+      children: [new Bookmark({ id: `ref_${n}`, children: [new TextRun({ text: `${n}. `, font: SANS, size: 15, color: INK })] }),
+                 ...runs(text, { size: 15 }, { cite: false })] }));
   }
   flushCols();
 

@@ -18,7 +18,7 @@ const fs = require("fs");
 const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, BorderStyle,
-  AlignmentType, Footer, PageNumber, PageBreak, LineRuleType,
+  AlignmentType, Footer, PageNumber, PageBreak, LineRuleType, Bookmark, InternalHyperlink,
 } = require("docx");
 
 const ROOT = process.cwd();
@@ -77,16 +77,32 @@ function blocks(md) {
 
 const minus = (s) => s.replace(/(^|[\s(])-(?=\d)/g, "$1−");
 
+// Citations sit after the sentence's full stop in the markdown as "[1,2]" or "[5-11]" and are set as
+// superscript numbers without brackets. Where the document carries the reference list (LINK = true), each
+// number links to its reference (Word bookmark "ref_<n>"), so clicking it jumps to the reference.
+let LINK = false;
+function citeRuns(list, base) {
+  const out = [];
+  for (const tok of list.split(/([,-])/)) {
+    if (!tok) continue;
+    const r = new TextRun({ text: tok, superScript: true, ...base });
+    out.push(LINK && /^\d+$/.test(tok) ? new InternalHyperlink({ anchor: `ref_${tok}`, children: [r] }) : r);
+  }
+  return out;
+}
+
 function runs(s, base = {}) {
   s = minus(s);
   const out = [];
-  const re = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  // v1 keeps its bracketed citations as plain text, so its files rebuild unchanged
+  const re = VERSION === "v1" ? /(\*\*[^*]+\*\*|\*[^*]+\*)/g : /(\*\*[^*]+\*\*|\*[^*]+\*|\[\d+(?:[,-]\d+)*\])/g;
   let last = 0, m;
   while ((m = re.exec(s))) {
     if (m.index > last) out.push(new TextRun({ text: s.slice(last, m.index), ...base }));
     const tok = m[0];
     if (tok.startsWith("**")) out.push(new TextRun({ text: tok.slice(2, -2), bold: true, ...base }));
-    else out.push(new TextRun({ text: tok.slice(1, -1), italics: true, ...base }));
+    else if (tok.startsWith("*")) out.push(new TextRun({ text: tok.slice(1, -1), italics: true, ...base }));
+    else out.push(...citeRuns(tok.slice(1, -1), base));
     last = m.index + tok.length;
   }
   if (last < s.length) out.push(new TextRun({ text: s.slice(last), ...base }));
@@ -133,7 +149,15 @@ const TABLE_WIDTHS = {
 
 function mdToChildren(md, opts = {}) {
   const ch = [];
+  let inRefs = false;
   for (const b of blocks(md)) {
+    if (b.t === "h2" || b.t === "h1") inRefs = b.s === "References";
+    const rm = VERSION !== "v1" && inRefs && b.t === "p" && b.s.match(/^(\d+)\. (.+)$/);
+    if (rm) {   // reference entry: number carries the bookmark that in-text citations link to
+      ch.push(new Paragraph({ children: [new Bookmark({ id: `ref_${rm[1]}`, children: [new TextRun({ text: `${rm[1]}. ` })] }),
+                                         ...runs(rm[2])] }));
+      continue;
+    }
     if (b.t === "h1") ch.push(new Paragraph({ children: [new TextRun({ text: b.s, bold: true, size: 28 })],
                                               spacing: { after: 240 } }));
     else if (b.t === "h2") ch.push(heading(b.s));
@@ -234,7 +258,9 @@ function main() {
   ];
 
   // ---- main manuscript (blinded): title, abstract, keywords, text, references, figure legends
+  LINK = true;
   const mainChildren = mdToChildren(main);
+  LINK = false;
 
   // ---- tables
   const tableDocs = ["table1", "table2", "table3"].map((k) =>
@@ -245,6 +271,7 @@ function main() {
   for (const m of main.matchAll(/^\*\*Figure (\d)\.\*\* (.+)$/gm)) legends[m[1]] = m[0];
   const placed = new Set();
   const review = [...tp, new Paragraph({ children: [new PageBreak()] })];
+  LINK = true;
   const mainNoLegends = main.split("## Figure Legends")[0];
   review.push(...mdToChildren(mainNoLegends, {
     after: (b, ch) => {
@@ -272,6 +299,7 @@ function main() {
     review.push(...mdToChildren(parts.supplement));
   }
 
+  LINK = false;
   // ---- write
   return Promise.all([
     write(doc(mdToChildren(sub(fs.readFileSync(JAPI("cover_letter"), "utf8")))), "01_Cover_Letter.docx"),
