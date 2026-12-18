@@ -9,7 +9,7 @@
 
 | File | What it is | Portal tab / file type |
 |---|---|---|
-| `01_Cover_Letter.docx` | Letter to the Editor-in-Chief, now framed around MICU and CCU physicians | CL and Forms → Cover letter |
+| `01_Cover_Letter.docx` | Since 18 December 2026 laid out like the authors' earlier JAPI covering letter (`submission/covering letter.docx`): page 1 the letter to the Editor (guarantor statement; prior publication, support, conflicts, permissions, ethics, supplementary file; copyright transfer; signature), page 2 the contributors' certification and copyright transfer, page 3 the authors with degrees and posts, article type, title, corresponding author's details, page count (Word's count for `03_Main_Manuscript_Blinded.docx`) and word counts. Built by `scripts/manuscript/cover_letter_japi.js`; Calibri 11 pt as in the earlier letter | CL and Forms → Cover letter |
 | `02_Title_Page.docx` | Title, running head, authors, affiliations, ORCiDs, corresponding author, word counts | Upload → Title page |
 | `03_Main_Manuscript_Blinded.docx` | Title, abstract, keywords, text, references, figure legends; no author information | Upload → Manuscript |
 | `04_Table_1.docx`, `05_Table_2.docx`, `06_Table_3.docx` | One table per file | Upload → Table |
@@ -49,7 +49,8 @@ Unchanged from v1 (see `submission/JAPI_draft_v1/README.md`), re-checked on 16 D
 ## Manual steps before submission
 
 1. Co-authors: read the Google Doc and comment.
-2. Confirm degrees: Minal Harde ("MD, DNB" from a third-party directory) and Rakesh Bhadade (not found). Add the corresponding author's postal address with PIN code (`scripts/manuscript/japi_meta.json`).
+2. Degrees are now taken from the authors' earlier JAPI covering letter (Minal Harde: MBBS, MD, DNB, FIRA; Rakesh Bhadade: MBBS, MD, FICP, FRCP London). Add the corresponding author's postal address with PIN code (`scripts/manuscript/japi_meta.json`); it appears on the title page and page 3 of the cover letter.
+   The cover letter states "Nil" for prior publication, support and conflicts of interest, as the earlier letter did: confirm, and make `07_Declarations.docx` say the same. Sign page 1 and update the date (the build prints the day it was run).
 3. Complete in `docs/research/manuscript/japi/declarations_v2.md`: conflicts of interest, funding, CRediT roles, acknowledgements, previous presentation, and whether the ethics committee wants an exemption letter. Each author completes the ICMJE form.
 4. Check the AI declaration wording (see "Open questions" in the revision notes).
 5. Make the repository public and add its link to the Data Availability Statement.
@@ -61,7 +62,7 @@ Unchanged from v1 (see `submission/JAPI_draft_v1/README.md`), re-checked on 16 D
 
 ```
 python scripts/research/render_results.py --template docs/research/templates/JAPI_SUBMISSION_v2.template.md --out docs/research/manuscript/JAPI_submission_v2.md
-node scripts/manuscript/build_japi_submission.js submission/JAPI_draft_v2 --version v2
+node scripts/manuscript/build_japi_submission.js submission/JAPI_draft_v2 --version v2   # needs Word for the cover letter's page count
 node scripts/manuscript/build_gdoc_styled.js        # styled .docx for the Google Doc (upload converts it)
 python scripts/manuscript/similarity_check.py --manuscript docs/research/manuscript/JAPI_submission_v2.md --out submission/JAPI_draft_v2/Similarity_precheck_report.md
 ```

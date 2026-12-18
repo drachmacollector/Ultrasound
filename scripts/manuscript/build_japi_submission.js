@@ -2,7 +2,7 @@
 //
 // Builds the JAPI submission files from the rendered manuscript (no numbers are typed here):
 //   docs/research/manuscript/JAPI_submission_v1.md   (rendered from JSON by render_results.py)
-//   docs/research/manuscript/japi/{cover_letter,declarations,sanra_checklist}.md
+//   docs/research/manuscript/japi/{cover_letter,declarations,sanra_checklist}.md   (v2: cover letter from cover_letter_japi.js)
 //   scripts/manuscript/japi_meta.json                  (authors, running head)
 //   results/figures/japi/Figure_{1,2,3}.{png,tif}      (make_japi_figures.py)
 //
@@ -20,6 +20,9 @@ const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, BorderStyle,
   AlignmentType, Footer, PageNumber, PageBreak, LineRuleType, Bookmark, InternalHyperlink,
 } = require("docx");
+
+const { execFileSync } = require("child_process");
+const { coverLetter } = require("./cover_letter_japi");
 
 const ROOT = process.cwd();
 const ARGS = process.argv.slice(2);
@@ -190,6 +193,16 @@ function doc(children, { footer = true } = {}) {
   });
 }
 
+// pages of a .docx as Word lays it out (null when Word is not available)
+function wordPages(file) {
+  try {
+    const out = execFileSync("powershell", ["-NoProfile", "-File", "scripts/manuscript/count_pages.ps1", file],
+                             { encoding: "utf8", timeout: 180000 });
+    const n = parseInt(out.trim().split(/\r?\n/).pop(), 10);
+    return Number.isFinite(n) ? n : null;
+  } catch (e) { console.warn("page count failed:", e.message); return null; }
+}
+
 async function write(d, name) {
   const buf = await Packer.toBuffer(d);
   fs.writeFileSync(path.join(OUT, name), buf);
@@ -302,7 +315,9 @@ function main() {
   LINK = false;
   // ---- write
   return Promise.all([
-    write(doc(mdToChildren(sub(fs.readFileSync(JAPI("cover_letter"), "utf8")))), "01_Cover_Letter.docx"),
+    // v1 keeps its markdown letter; from v2 the letter follows the authors' earlier JAPI covering letter and is
+    // written after the blinded manuscript, whose page count it reports (cover_letter_japi.js)
+    ...(VERSION === "v1" ? [write(doc(mdToChildren(sub(fs.readFileSync(JAPI("cover_letter"), "utf8")))), "01_Cover_Letter.docx")] : []),
     write(doc(tp), "02_Title_Page.docx"),
     write(doc(mainChildren), "03_Main_Manuscript_Blinded.docx"),
     write(doc(tableDocs[0]), "04_Table_1.docx"),
@@ -313,7 +328,12 @@ function main() {
           ), "08_SANRA_Checklist.docx"),
     ...(parts.supplement ? [write(doc(mdToChildren(parts.supplement)), "09_Supplementary_Appendix.docx")] : []),
     write(doc(review), "REVIEW_COPY_with_figures_and_tables.docx"),
-  ]).then(() => {
+  ]).then(async () => {
+    if (VERSION !== "v1") {
+      const pages = wordPages(path.join(OUT, "03_Main_Manuscript_Blinded.docx"));
+      await write(coverLetter({ title, meta: META, counts, pages, date: new Date() }), "01_Cover_Letter.docx");
+      counts.manuscript_pages = pages;
+    }
     for (const n of [1, 2, 3]) for (const ext of ["tif", "png"])
       fs.copyFileSync(path.join(FIG_DIR, `Figure_${n}.${ext}`), path.join(OUT, "Figures", `Figure_${n}.${ext}`));
     fs.writeFileSync(path.join(OUT, "counts.json"), JSON.stringify({ title, running_head: META.running_head, ...counts }, null, 1));

@@ -6,10 +6,10 @@
      "degree": "",
      "affiliation": "B.Tech Student (Third Year), Computer Science and Engineering (Artificial Intelligence and Machine Learning), Indian Institute of Information Technology, Nagpur, Maharashtra, India"},
     {"name": "Minal Harde", "orcid": "0000-0003-3393-5091",
-     "degree": "MD, DNB [degrees to confirm]",
+     "honorific": "Dr", "degree": "MBBS, MD, DNB, FIRA",
      "affiliation": "Additional Professor, Department of Anaesthesiology, Topiwala National Medical College and BYL Nair Charitable Hospital, Mumbai, Maharashtra, India"},
     {"name": "Rakesh Bhadade", "orcid": "0000-0002-8567-3356",
-     "degree": "[degree to confirm]",
+     "honorific": "Dr", "degree": "MBBS, MD, FICP, FRCP London",
      "affiliation": "Additional Professor, Department of Medicine, Topiwala National Medical College and BYL Nair Charitable Hospital, Mumbai, Maharashtra, India"}
   ],
   "corresponding": {
