@@ -1,71 +1,99 @@
 # Anatomy or Acquisition?
 
-**Auditing shortcut reliance and anatomical grounding of deep-learning fetal standard-plane
-classifiers, with multi-device external validation.**
+**Do fetal ultrasound classifiers recognise the anatomy, or the machine that took the picture?**
 
-This is a research study, not a product or a clinical tool. It makes no clinical or
-regulatory claims.
+This study audits deep-learning models that name the standard view in a fetal ultrasound image
+(head, abdomen, femur, and so on). The models are trained on one public dataset from Barcelona, then
+tested on images from the Netherlands, the UK and five African countries. The main experiment was
+[pre-registered on OSF](https://osf.io/635sf/overview) before training.
 
-## Question
+> This is research code, not a medical device. It makes no clinical or regulatory claims.
 
-Fetal standard-plane classifiers trained on FETAL_PLANES_DB (FPDB) report 90–99% accuracy, but
-they degrade on unseen ultrasound machines. In FPDB the class label is entangled with *how* an
-image was acquired. For example, 65% of Aloka training images are "Other" against 14% of
-Voluson E6 images, and image size alone almost identifies the machine. This study measures:
+## Main findings
 
-1. **RQ1, confounding:** is acquisition information (device, operator, image geometry,
-   on-screen overlays) predictive of the label, and is it encoded in trained models?
-2. **RQ2, reliance:** do models *use* non-anatomical content?
-3. **RQ3, grounding:** does saliency fall on fetal anatomy (scored against expert biometry
-   landmarks), and does that predict success on new devices?
-4. **RQ4, mitigation:** does a simple anatomy-focused training protocol (sector masking,
-   overlay handling, acquisition-balanced sampling, device-style augmentation) narrow the
-   external-validity gap? The primary endpoint is pre-registered.
+1. **Performance drops at new hospitals, mostly through refusals.** Out of 100 scans, a typically
+   built model (ConvNeXt-Tiny) gave:
 
-Full rationale: [docs/research/01_RESEARCH_PROPOSAL.md](docs/research/01_RESEARCH_PROPOSAL.md).
-Execution plans: [docs/research/plans/](docs/research/plans/). Progress log:
-[docs/research/RESEARCH_LOG.md](docs/research/RESEARCH_LOG.md).
+   | | correct | declined ("not a standard view") | wrong anatomy |
+   |---|---|---|---|
+   | Own hospital | 94 [93, 95] | 2 [2, 3] | 4 [3, 4] |
+   | New hospitals | 82 [80, 84] | 17 [15, 20] | 1 [0, 1] |
 
-## Data (all public and de-identified; no new human data collected)
+2. **The scanner leaves a fingerprint, but models rely little on what surrounds the scan.** A simple
+   probe can identify the machine from a trained model's features (balanced accuracy 0.958
+   [0.948, 0.967]). Yet blanking everything outside the scan area changes only 1.0% [0.7, 1.3] of
+   its answers.
+3. **Cleaning the image helps at new hospitals.** Cropping to the scan area, removing measurement
+   markers and training with synthetic markers raised external balanced accuracy by +0.076
+   [+0.056, +0.096] (ConvNeXt-Tiny) and +0.079 [+0.058, +0.099] (EfficientNetV2-S). There is a
+   trade-off: the models declined less often but named the wrong anatomy slightly more often.
+4. **Training the model to ignore the machine did not help further.** The full pre-registered recipe
+   (cleaning, machine-balanced sampling and style augmentation) beat the baseline for one of two
+   models: +0.037 [+0.016, +0.058] for ConvNeXt-Tiny, and +0.016 [-0.002, +0.034] for
+   EfficientNetV2-S. In a later exploratory comparison, it did worse than cleaning alone in both.
+5. **Heat-maps do not show when an answer is right.** More Grad-CAM attention on the annotated anatomy
+   did not reliably predict a correct answer; the direction of the link differed between models.
 
-| Dataset | Role | Licence |
-|---|---|---|
-| FETAL_PLANES_DB (Burgos-Artizzu et al., *Sci Rep* 2020) | train / val / in-distribution test (frozen patient-disjoint official split) | per Zenodo record |
-| Landmark biometry benchmark, FP subset (Di Vece et al., 2025) | expert landmarks on FPDB images; localisation ground truth only, never trained on | CC BY-NC-SA 4.0 |
-| HC18 and UCL subsets of the same benchmark | external test sets + landmarks | CC BY-NC-SA 4.0 / challenge terms |
-| African fetal planes (Sendra-Balcells et al., *Sci Rep* 2023; Zenodo 7540448) | external low-resource test set (5 countries, 5 devices) | CC BY 4.0 |
+Brackets are 95% confidence intervals that account for several images per patient. Finding 3 is a
+pre-registered secondary analysis and the counts per 100 scans are exploratory.
+[Key findings](docs/research/KEY_FINDINGS.md) labels the evidence behind each result, and
+[Results](docs/research/RESULTS.md) has every number.
 
-Raw data lives under `data/raw/` (not in git). Dataset facts and quirks:
-[00_INDEX_AND_VERIFIED_FACTS.md §3](docs/research/plans/00_INDEX_AND_VERIFIED_FACTS.md).
+## Clean your own images
 
-## Environment
-
-Conda env `fetalplane` (Python 3.11, CUDA 12.8, one 8 GB GPU). Exact pins are in
-`requirements-lock.txt`.
+The cleaning step works on its own, without the datasets or a trained model:
 
 ```bash
-python -m pip install -r requirements.txt
-python -m pytest                     # run from the repo root
+python scripts/clean_ultrasound.py --in my_frames/ --out cleaned/ --size 224 --save-masks
 ```
 
-## Layout
+It crops each image to the scan area, paints out detected cross-shaped calipers and saves an overlay
+for checking. It misses faint calipers and does not remove dotted measurement traces, so check the
+overlays. Details and limits: [Input cleaning](docs/research/INPUT_CLEANING.md).
 
+## Set up and reproduce
+
+You need Python 3.11. Training and most model evaluation also need an NVIDIA GPU; the study used one
+with 8 GB of memory, on Windows.
+
+```bash
+git clone https://github.com/drachmacollector/Ultrasound.git
+cd Ultrasound
+python -m pip install -r requirements.txt    # exact versions: requirements-lock.txt
+python -m pytest                             # run from the repository root
 ```
-src/data         datasets, transforms, labels        src/preprocess  sector, overlays, pipeline
-src/models       backbones, loading, saliency         src/localisation anatomy masks, metrics
-src/eval         prediction, statistics, scoring      src/train       training loop
-src/audit        confounding / reliance helpers       scripts/research one script per experiment
-configs/         B0 baselines                         configs/research protocol arms
-results/         tables, json, figures (preds/ local) runs/           training outputs (local)
-docs/research/   proposal, plans, log, gates, results archive/        frozen legacy demo
-```
+
+Images, trained weights and per-image predictions are not in the repository. Tests that need the image
+data are skipped when it is missing. [Reproduction guide](docs/research/REPRODUCE.md) lists the command
+and running time for each table and figure.
+
+## Data
+
+All images are public and de-identified. No new patient data were collected.
+
+| Dataset | Images | Used for | Licence |
+|---|---|---|---|
+| [FETAL_PLANES_DB](https://doi.org/10.5281/zenodo.3904280) (Spain) | 12,400 | Training, validation and own-hospital test, split by patient | CC BY 4.0 |
+| HC18 (Netherlands), from the [biometry benchmark](https://doi.org/10.1038/s41598-026-47854-3) | 999 | External test only | CC BY-NC-SA 4.0 and HC18 challenge terms |
+| UCL (UK), from the same benchmark | 424 | External test only | CC BY-NC-SA 4.0 |
+| [African fetal planes](https://doi.org/10.5281/zenodo.7540448) (Algeria, Egypt, Ghana, Malawi, Uganda) | 450 | External test only | CC BY 4.0 |
+
+The benchmark's expert landmarks on FETAL_PLANES_DB images are used only to score heat-maps, never for
+training. Devices, patient counts and known problems are in the [data cards](docs/research/DATA_CARDS.md).
+
+## Find your way around
+
+| Path | Contents |
+|---|---|
+| `src/` | Data loading, image cleaning, models, heat-maps, training, evaluation and statistics |
+| `scripts/research/` | One script per experiment |
+| `configs/` | Baseline settings; `configs/research/` has the study arms |
+| `results/` | Tables, JSON results and [figures](results/figures/STUDY_FIGURES.md) |
+| `docs/research/` | [Proposal](docs/research/01_RESEARCH_PROPOSAL.md), [pre-registration](docs/research/PREREGISTRATION.md), [plans](docs/research/plans/), [walkthroughs](docs/research/walkthroughs/) and [research log](docs/research/RESEARCH_LOG.md) |
+| `tests/` | Unit tests, including checks for data leakage and frozen splits |
+| `archive/` | FetScan, the real-time demo this project began as (tag `legacy-fetscan-demo-v1`); no longer maintained |
 
 ## Status
 
-Phase-by-phase status is in `docs/research/RESEARCH_LOG.md`, with walkthroughs in
-`docs/research/walkthroughs/`.
-
-## History
-
-This repository began as **FetScan**, a real-time plane-classification demo. That code is
-frozen at tag `legacy-fetscan-demo-v1` and kept under `archive/` for provenance.
+The planned experiments and follow-up analyses are complete. A review article based on them is being
+prepared for submission.
