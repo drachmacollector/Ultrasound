@@ -215,3 +215,10 @@ run_id: none (documentation); git hash before: 282a24a
 outputs: `README.md` (findings with 95% CIs, input-cleaning tool, set-up, data, layout, status); GitHub description and website (OSF registration)
 outcome: README numbers were typed from KEY_FINDINGS.md, `results/tables/E13_per100.md` and `results/tables/E9.md`; the user allows typed numbers when they are the study's own results. Checked on a fresh clone: the cleaning tool runs, and the tests pass (three prediction tests failed with the GPU hidden and passed with it visible). FETAL_PLANES_DB and the African set are listed as CC BY 4.0 on Zenodo (checked today).
 deviation: none to the study.
+
+## 2026-12-27 — R8: JAPI final submission check and portal files
+run_id: none (manuscript packaging); git hash before: 7f1853e
+outputs: new `scripts/manuscript/build_final_upload.py`; `submission/JAPI final submission/Upload to JAPI portal/` (git-ignored: cover letter, title page, blinded manuscript, three tables, declarations, SANRA checklist, supplement, figures, JAPI's blank copyright form)
+outcome: the co-authors' `JAPI Review.docx` was split into one file per component with no change of wording (script check: all 91 paragraphs and tables identical). Counts: abstract 198, text 1,810, 33 references. All numbers equal the rendered v2 manuscript, which re-renders identically from results/json; the 26 PubMed references match PubMed (title, DOI, PMCID) and none is retracted. Author list is now six, corresponding author Dr Rakesh Bhadade, as on the signed forms. Errors in the forms and proposed manuscript changes were reported to the user, not applied.
+exploratory check (not in the manuscript): the own-hospital figure of 94 per 100 covers the whole FPDB test set including 1,678 non-standard images, while the external sets contain standard views only. Restricted to standard views (n = 3,593) the same model is correct in 96.5 (95% CI 95.8 to 97.1), declines 3.3 (2.8 to 4.0) and names the wrong anatomy in 0.17 (0.05 to 0.31) per 100.
+deviation: none to the study.
