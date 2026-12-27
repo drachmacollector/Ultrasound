@@ -63,7 +63,8 @@ python -m pip install -r requirements.txt    # exact versions: requirements-lock
 python -m pytest                             # run from the repository root
 ```
 
-Images, trained weights and per-image predictions are not in the repository. Tests that need the image
+Images and trained weights are not in the repository. The per-image predictions of the study models are in
+`results/preds/<run>/<dataset>.parquet`. Tests that need the image
 data are skipped when it is missing. [Reproduction guide](docs/research/REPRODUCE.md) lists the command
 and running time for each table and figure.
 

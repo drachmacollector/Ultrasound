@@ -23,6 +23,8 @@ data/raw/fetal_planes_db/LICENSE_NOTE.txt
 *.pt
 events.out.tfevents.*
 runs/
+# per-image predictions: only the four test sets of the study models (and the caliper stress test) are tracked,
+# added with git add -f; features, saliency and smoke runs stay local
 results/preds/
 results/cache/
 # results/tables, results/json and results/figures/*.pdf are tracked

@@ -26,8 +26,6 @@ Yours sincerely,
 Nakul Bhadade
 B.Tech Student (Third Year), Computer Science and Engineering (Artificial Intelligence and Machine Learning)
 Indian Institute of Information Technology, Nagpur, Maharashtra, India
-Email: nakulccs@gmail.com
-Phone: +91 9967885464
 ORCiD: https://orcid.org/0009-0000-0011-6212
 
 On behalf of all authors (Nakul Bhadade, Minal Harde, Rakesh Bhadade)

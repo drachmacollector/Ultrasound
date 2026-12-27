@@ -7,7 +7,9 @@ legends are copied from JAPI Review.docx without any change; `verify()` fails if
 Contact details are read from Authorship_form.docx, so none are stored in the repository.
 
 Needs python-docx (not in the study environment) and node with scripts/manuscript/node_modules.
-Usage: python scripts/manuscript/build_final_upload.py [--date 2026-12-28]
+Two sets are written: "Upload to JAPI portal" (superscript citations, as JAPI prints them) and "Bracketed citations"
+(the same manuscript, supplement and review file with [n] citations, as JAPI's Instruction to Contributors asks).
+Usage: python scripts/manuscript/build_final_upload.py [--date 2026-12-28]   (no date: a blank line on the letters)
 """
 from __future__ import annotations
 
@@ -28,6 +30,19 @@ FINAL = Path("submission/JAPI final submission")
 REVIEW = FINAL / "JAPI Review.docx"
 V2 = Path("submission/JAPI_draft_v2")
 OUT = FINAL / "Upload to JAPI portal"
+BRACKETS = FINAL / "Bracketed citations"
+REPO = "https://github.com/drachmacollector/Ultrasound"
+# why the article suits JAPI (second version of the cover letter)
+FIT = ("We believe the article will be useful to the readers of your journal. Physicians in Indian medical intensive care "
+       "units increasingly scan critically ill pregnant patients at the bedside, and the Indian Council of Medical Research "
+       "guideline of 2023 expects artificial intelligence tools to be validated at each hospital that uses them. The "
+       "article explains in plain clinical language why such tools can fail on unfamiliar machines, and gives physicians "
+       "ten questions for the vendor, a seven-step local trial and the number of scans it needs.")
+CREDIT = {  # Nakul Bhadade's and Rakesh Bhadade's roles as described by the first author; the others as certified on the forms
+    "Nakul Bhadade": "Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, "
+                     "Visualization, Writing – original draft.",
+    "Rakesh Bhadade": "Supervision (medical guidance), Writing – review and editing."}
+CREDIT_OTHER = "Writing – review and editing (clinical review of the manuscript)."
 RUNNING_HEAD = "Artificial Intelligence for Fetal Ultrasound"
 
 NAIR = "Topiwala National Medical College and BYL Nair Charitable Hospital, Mumbai, Maharashtra, India"
@@ -58,9 +73,7 @@ def text(el) -> str:
 def contact() -> dict:
     lines = [p.text.strip() for p in docx.Document(FINAL / "Authorship_form.docx").paragraphs]
     get = lambda key: next(l.split(":", 1)[1].strip() for l in lines if l.lower().startswith(key))
-    address = get("postal address").replace("Vidyalalnkar", "Vidyalankar").replace("Mumbai-37", "Mumbai 400037")
-    address = address.replace("Bay Vidyalankar", "Bay, Vidyalankar").replace("Road Wadala Mumbai", "Road, Wadala, Mumbai")
-    return {"address": address, "email": get("email"), "phone": f"+91 {get('phone')}"}
+    return {"address": get("postal address"), "email": get("email"), "phone": f"+91 {get('phone')}"}
 
 
 def save(d, name: str) -> Path:
@@ -110,7 +123,8 @@ def split_review() -> dict:
         t.text = ""
     sect = body.find(qn("w:sectPr"))
     sect.addprevious(head)
-    docx.text.paragraph.Paragraph(head, d._body).paragraph_format.page_break_before = True   # legends on their own page
+    fmt = docx.text.paragraph.Paragraph(head, d._body).paragraph_format
+    fmt.page_break_before, fmt.space_before = True, 0                          # legends on their own page
     for e in legends:
         sect.addprevious(e)
     save(d, "03_Main_Manuscript_Blinded.docx")
@@ -206,12 +220,15 @@ def declarations(m: dict) -> None:
             set_text(p, m["title"])
         elif "[Authors to confirm" in p.text:                                  # note to ourselves, not a declaration
             set_text(p, p.text.split(" [Authors to confirm")[0])
+        elif "[public repository link" in p.text:
+            set_text(p, p.text.replace("[public repository link to be added before submission]", REPO))
     one = lambda s: [[(s, False, False)]]
     # the four "none" statements repeat what the co-authors ticked on the signed forms
     fill(d, "Conflict of Interest", "Source of Support (Funding)", one("The authors declare no conflict of interest."))
     fill(d, "Source of Support (Funding)", "Author Contributions (CRediT)", one("None. No funding was received for this work."))
     fill(d, "Author Contributions (CRediT)", "Acknowledgements",
-         [[(f"{a['name']}: [CRediT roles to be added]", False, False)] for a in AUTHORS])
+         [[(f"{a['name']}: {CREDIT.get(a['name'], CREDIT_OTHER)}", False, False)] for a in AUTHORS]
+         + [[("All authors approved the final version and agree to be accountable for the work.", False, False)]])
     fill(d, "Acknowledgements", "Artificial Intelligence Declaration", one("None."))
     fill(d, "Previous Presentation", "ORCiD", one("None."))
     fill(d, "ORCiD", None, orcid_rows())
@@ -232,17 +249,85 @@ def checklist_and_supplement(m: dict) -> None:
         for cell, w in zip(row.cells, widths):
             cell.width = docx.shared.Twips(w)
     save(d, "08_SANRA_Checklist.docx")
-    save(docx.Document(V2 / "09_Supplementary_Appendix.docx"), "09_Supplementary_Appendix.docx")
+    d = docx.Document(V2 / "09_Supplementary_Appendix.docx")
+    own = json.loads(Path("results/json/E15_own_hospital.json").read_text(encoding="utf-8"))["sets"]["standard_views"]
+    ci = lambda o: f"{own[o]['point']:.1f} (95% CI {own[o]['lo']:.1f} to {own[o]['hi']:.1f})"
+    for p in list(d.paragraphs):
+        if "technical details requested by reviewers" in p.text:
+            set_text(p, p.text.replace("technical details requested by reviewers", "technical details of the audit"))
+        elif p.text.startswith("African centres."):
+            q = copy.deepcopy(p._p)
+            p._p.addprevious(q)
+            q = docx.text.paragraph.Paragraph(q, p._parent)
+            for r in q.runs[1:]:
+                r._r.getparent().remove(r._r)
+            q.runs[0].text = "Own hospital."
+            q.add_run(" The test set of the training hospital includes images that are not standard views; the external sets "
+                      f"do not. On its {own['correct']['n_images']:,} standard views alone, the typically built model was "
+                      f"correct in {ci('correct')} per 100, declined {ci('declined')} and gave the wrong anatomy for "
+                      f"{ci('wrong_anatomy')} (exploratory).").bold = None
+    save(d, "09_Supplementary_Appendix.docx")
 
 
-def cover_letter(m: dict, c: dict, pages: int | None, date: dt.date) -> None:
-    arg = dict(title=m["title"], counts=m, pages=pages, date=date.isoformat() + "T12:00:00", out=str(OUT / "01_Cover_Letter.docx"),
+def cover_letter(m: dict, c: dict, pages: int | None, date: dt.date | None, name: str, fit: str = "") -> None:
+    arg = dict(title=m["title"], counts=m, pages=pages, date=date and date.isoformat() + "T12:00:00", out=str(OUT / name), fit=fit,
                meta=dict(article_type="Review Article (Narrative Review)", corresponding=c, authors=AUTHORS))
     js = ("const {Packer}=require('./scripts/manuscript/node_modules/docx');"
           "const {coverLetter}=require('./scripts/manuscript/cover_letter_japi.js');"
-          "const a=JSON.parse(require('fs').readFileSync(0,'utf8'));a.date=new Date(a.date);"
+          "const a=JSON.parse(require('fs').readFileSync(0,'utf8'));a.date=a.date&&new Date(a.date);"
           "Packer.toBuffer(coverLetter(a)).then(b=>require('fs').writeFileSync(a.out,b));")
     subprocess.run(["node", "-e", js], input=json.dumps(arg), text=True, encoding="utf-8", check=True)
+
+
+def is_cite(el) -> bool:
+    """A superscript run (or the link around one) holding part of a citation such as 5-11."""
+    rs = [el] if el.tag == qn("w:r") else list(el.iter(qn("w:r"))) if el.tag == qn("w:hyperlink") else []
+    sup = [v for r in rs for v in r.iter(qn("w:vertAlign")) if v.get(qn("w:val")) == "superscript"]
+    return bool(sup) and bool(re.fullmatch(r"[\d,\-]+", text(el)))
+
+
+def bracket(path: Path) -> int:
+    """Turn 'text.^1,2^' into 'text [1,2].' throughout a file; the links to the references are kept."""
+    d = docx.Document(path)
+    n = 0
+    for p in d.element.body.iter(qn("w:p")):
+        kids = [k for k in p if k.tag in (qn("w:r"), qn("w:hyperlink"))]
+        i = 0
+        while i < len(kids):
+            if not is_cite(kids[i]):
+                i += 1
+                continue
+            j = i
+            while j < len(kids) and is_cite(kids[j]):
+                j += 1
+            group, before = kids[i:j], [t for k in kids[:i] for t in k.iter(qn("w:t")) if t.text][-1]
+            stop = before.text.endswith(".")
+            before.text = (before.text[:-1] if stop else before.text) + " "
+            before.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+            for el in group:
+                for v in list(el.iter(qn("w:vertAlign"))):
+                    v.getparent().remove(v)
+            ts = [t for el in group for t in el.iter(qn("w:t"))]
+            ts[0].text = "[" + ts[0].text
+            ts[-1].text += "]" + ("." if stop else "")
+            n += 1
+            i = j
+    c = d.core_properties
+    c.author = c.last_modified_by = "Authors"
+    d.save(path)
+    return n
+
+
+def bracketed_set() -> None:
+    BRACKETS.mkdir(exist_ok=True)
+    for src in (OUT / "03_Main_Manuscript_Blinded.docx", OUT / "09_Supplementary_Appendix.docx", REVIEW):
+        dst = BRACKETS / f"{src.stem}_bracketed.docx"
+        shutil.copy2(src, dst)
+        n = bracket(dst)
+        a, b = (re.sub(r"[\[\]. ]", "", "".join(text(p) for p in docx.Document(x).element.body.iter(qn("w:p"))))
+                for x in (src, dst))
+        assert a == b, f"{dst.name}: wording changed"
+        print(f"{dst.name}: {n} citation groups in brackets, wording unchanged")
 
 
 def word_pages(path: Path) -> int | None:
@@ -265,7 +350,7 @@ def verify() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
+    ap.add_argument("--date", type=dt.date.fromisoformat, default=None)
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     m, c = split_review(), contact()
@@ -274,9 +359,11 @@ def main() -> None:
     declarations(m)
     checklist_and_supplement(m)
     pages = word_pages(OUT / "03_Main_Manuscript_Blinded.docx")
-    cover_letter(m, c, pages, a.date)
+    cover_letter(m, c, pages, a.date, "01_Cover_Letter.docx")
+    cover_letter(m, c, pages, a.date, "01_Cover_Letter_why_JAPI.docx", FIT)
+    bracketed_set()
     (OUT / "Figures").mkdir(exist_ok=True)
-    for f in sorted((FINAL / "Figures").iterdir()):
+    for f in sorted((V2 / "Figures").iterdir()):
         shutil.copy2(f, OUT / "Figures" / f.name)
     print({**m, "pages": pages})
 

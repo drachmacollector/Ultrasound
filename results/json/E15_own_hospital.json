@@ -1,0 +1,112 @@
+{
+ "status": "post-hoc, exploratory",
+ "unit": "per 100 scans",
+ "model": "legacy_convnext_s42",
+ "sets": {
+  "all_images": {
+   "correct": {
+    "point": 93.89110225763613,
+    "lo": 93.15815666994891,
+    "hi": 94.52355866720251,
+    "n_images": 5271,
+    "n_clusters": 896,
+    "method": "cluster_percentile",
+    "B": 2000,
+    "seed": 20261109,
+    "n_nan": 0
+   },
+   "declined": {
+    "point": 2.2766078542970973,
+    "lo": 1.863453841231326,
+    "hi": 2.7081753906168253,
+    "n_images": 5271,
+    "n_clusters": 896,
+    "method": "cluster_percentile",
+    "B": 2000,
+    "seed": 20261109,
+    "n_nan": 0
+   },
+   "wrong_anatomy": {
+    "point": 3.8322898880667804,
+    "lo": 3.300730716459635,
+    "hi": 4.374280287537428,
+    "n_images": 5271,
+    "n_clusters": 896,
+    "method": "cluster_percentile",
+    "B": 2000,
+    "seed": 20261109,
+    "n_nan": 0
+   }
+  },
+  "standard_views": {
+   "correct": {
+    "point": 96.49318118563875,
+    "lo": 95.84473745677671,
+    "hi": 97.0874904603893,
+    "n_images": 3593,
+    "n_clusters": 893,
+    "method": "cluster_percentile",
+    "B": 2000,
+    "seed": 20261109,
+    "n_nan": 0
+   },
+   "declined": {
+    "point": 3.339827442248817,
+    "lo": 2.7597337627992493,
+    "hi": 3.975294906199252,
+    "n_images": 3593,
+    "n_clusters": 893,
+    "method": "cluster_percentile",
+    "B": 2000,
+    "seed": 20261109,
+    "n_nan": 0
+   },
+   "wrong_anatomy": {
+    "point": 0.16699137211244086,
+    "lo": 0.05416715795719496,
+    "hi": 0.31311456963008083,
+    "n_images": 3593,
+    "n_clusters": 893,
+    "method": "cluster_percentile",
+    "B": 2000,
+    "seed": 20261109,
+    "n_nan": 0
+   }
+  },
+  "external_body_parts": {
+   "correct": {
+    "point": 95.92944369063771,
+    "lo": 95.15717234379166,
+    "hi": 96.61220115475021,
+    "n_images": 2948,
+    "n_clusters": 588,
+    "method": "cluster_percentile",
+    "B": 2000,
+    "seed": 20261109,
+    "n_nan": 0
+   },
+   "declined": {
+    "point": 3.900949796472185,
+    "lo": 3.223419364317548,
+    "hi": 4.63267739526869,
+    "n_images": 2948,
+    "n_clusters": 588,
+    "method": "cluster_percentile",
+    "B": 2000,
+    "seed": 20261109,
+    "n_nan": 0
+   },
+   "wrong_anatomy": {
+    "point": 0.16960651289009498,
+    "lo": 0.03396681480415596,
+    "hi": 0.32887722000406927,
+    "n_images": 2948,
+    "n_clusters": 588,
+    "method": "cluster_percentile",
+    "B": 2000,
+    "seed": 20261109,
+    "n_nan": 0
+   }
+  }
+ }
+}

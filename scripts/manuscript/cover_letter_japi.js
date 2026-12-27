@@ -36,12 +36,13 @@ const pageBreak = () => P([new PageBreak()]);
  * @param {object} a.meta      japi_meta.json
  * @param {object} a.counts    { abstract, body, tables, figures }
  * @param {number|null} a.pages pages of the blinded manuscript as laid out by Word (null: not counted)
- * @param {Date}   a.date      date printed on the letter
+ * @param {Date|null} a.date   date printed on the letter (null: a blank line, filled in by hand when signing)
+ * @param {string} [a.fit]    optional paragraph on why the article suits the journal
  */
-function coverLetter({ title, meta, counts, pages, date }) {
+function coverLetter({ title, meta, counts, pages, date, fit }) {
   const corr = meta.authors.find((x) => x.corresponding);
   const corrName = `${corr.honorific ? corr.honorific + " " : ""}${corr.name}`;
-  const dateStr = `${String(date.getDate()).padStart(2, "0")}/${MONTHS[date.getMonth()]}/${date.getFullYear()}`;
+  const dateStr = date == null ? "Date: ____________________" : `${String(date.getDate()).padStart(2, "0")}/${MONTHS[date.getMonth()]}/${date.getFullYear()}`;
   const articleType = meta.article_type;                      // "Review Article (Narrative Review)"
   // the title is set on two lines on page 3, split after the question, as the earlier letter splits title and subtitle
   const q = title.indexOf("? ");
@@ -50,11 +51,12 @@ function coverLetter({ title, meta, counts, pages, date }) {
     children: [new TextRun({ text: addr, style: "Hyperlink" })] });
 
   // ------------------------------------------------------------------------------------------------ page 1
+  const gap = fit ? [] : [blank()];
   const page1 = [
     P([t("To"), t("\t" + dateStr)], { tabStops: [{ type: TabStopType.RIGHT, position: TEXT_W }] }),
     P([t("The Editor")]),
     P([t("Journal of the Association of Physicians of India")]),
-    blank(), blank(), blank(),
+    ...(fit ? [blank()] : [blank(), blank(), blank()]),          // the extra paragraph must still fit on one page
     P([b("Sub: Submission of Manuscript for publication")], { alignment: AlignmentType.CENTER }),
     blank(),
     P([b("Dear Sir,")]),
@@ -62,10 +64,11 @@ function coverLetter({ title, meta, counts, pages, date }) {
     P([t("We intend to publish an article “"), b(title), t("” in your journal as a "),
        t("narrative review article"), t(". On behalf of all the contributors, I will act as guarantor and will "
        + "correspond with the journal from this point onward.")], { spacing: { after: 80 } }),
+    ...(fit ? [P([t(fit)], { spacing: { after: 120 } })] : []),
     P([t("Prior publication: Nil")]),
-    blank(),
+    ...gap,
     P([t("Support: Nil")]),
-    blank(),
+    ...gap,
     P([t("Conflicts of interest: Nil")]),
     blank(),
     P([t("Permissions: Nil. The ultrasound images in Figures 1 and 3 come from public research datasets and are "
