@@ -32,6 +32,10 @@ edit or import it.
   (run_id, git hash, outcome, deviations). Write a walkthrough per phase in `docs/research/walkthroughs/`.
 - Commits: since R4 (2026-11-13), at the user's request, Claude commits each phase on `main` with plain-language messages and no attribution lines. Never push.
 
+- Public repo (since 2026-12-29): manuscript drafts, JAPI templates and everything under `submission/` are git-ignored and
+  local only. Never track them, contact details or third-party papers. The public history is one new commit; the full
+  history is in `D:/Code/Ultrasound_full_history_backup_2026-12-29.bundle` and must never be pushed.
+
 ## Environment
 Interpreter: `D:\miniconda\envs\fetalplane\python.exe` (Python 3.11, torch 2.11+cu128, timm 1.0.28,
 albumentations 2.0.8). `conda` is not on PATH in agent shells, so call the interpreter by absolute path.

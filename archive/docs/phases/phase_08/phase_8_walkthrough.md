@@ -45,7 +45,7 @@ The 20-image manual spot-check template is ready for your completion at:
 ---
 
 ## 3. Stage 5: ACAM Ablation
-This stage was completed earlier. The ACAM contrast preprocessing ablation was investigated and formally documented as a negative result (tied/insignificant performance difference) in [`docs/phases/phase_08/2509.00808_ACAM.md`](file:///d:/Code/Ultrasound/docs/phases/phase_08/2509.00808_ACAM.md).
+This stage was completed earlier. The ACAM contrast preprocessing ablation was investigated and formally documented as a negative result (tied/insignificant performance difference) in the phase 8 notes (paper: [arXiv:2509.00808](https://arxiv.org/abs/2509.00808)).
 
 ---
 

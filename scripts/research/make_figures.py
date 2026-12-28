@@ -38,6 +38,21 @@ SEEDS = (11, 22, 33)
 OUTCOMES = (("correct", "Correct", "#d9d8d4"), ("other", "Predicted Other", "#2a78d6"),
             ("absent", "Absent class", "#eb6834"), ("confusion", "Wrong present class", "#1baf7a"))
 
+IMAGE_CREDITS = """## Image credits
+
+These PDFs show ultrasound scans from public datasets, with crops, heat-maps or outlines added. The scans keep
+their own licences, not the MIT licence of the code.
+
+- **FETAL_PLANES_DB** (Burgos-Artizzu et al., doi:10.5281/zenodo.3904280, CC BY 4.0): `G3_randomisation_cascade.pdf`,
+  `R4_dev_grid_val.pdf`, `R4_saliency_grid.pdf`, `review_fig3_saliency.pdf`.
+- **Landmark benchmark, HC18 and UCL subsets** (Di Vece et al., doi:10.1038/s41598-026-47854-3, CC BY-NC-SA 4.0; HC18
+  also under the HC18 challenge terms, doi:10.5281/zenodo.1327317): `R4_saliency_grid.pdf`, `review_fig3_saliency.pdf`.
+  The landmark outlines in these two files and in `R4_dev_grid_val.pdf` also come from this benchmark, so all three
+  files are shared under CC BY-NC-SA 4.0.
+- **African fetal planes** (Sendra-Balcells et al., doi:10.5281/zenodo.7540448, CC BY 4.0):
+  `clinical_fig_what_ai_sees.pdf`.
+"""
+
 STUDY_FIGURES = [
     (1, "Confounding mosaic: class share per machine, train+val vs test", ["E1_confound_mosaic"], "E1.json",
      "e1_confounding_tables.py"),
@@ -236,7 +251,7 @@ def index() -> str:
         files = ", ".join(f"`{s}.pdf`" for s in stems)
         L.append(f"| {n} | {title} | {files} | {src} | `{script}` | {'present' if present else 'pending'} |")
     L.append("")
-    return "\n".join(L)
+    return "\n".join(L) + "\n" + IMAGE_CREDITS
 
 
 def main() -> None:

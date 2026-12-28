@@ -91,8 +91,10 @@ scratch_*.py
 *.SVG
 node_modules/
 
-# JAPI submission package: generated binaries (rebuild with scripts/manuscript/*; README and reports are tracked)
-submission/**/*.docx
-submission/**/*.pdf
-submission/**/Figures/
-results/figures/japi/*.tif
+# Manuscript drafts, letters and submission files stay local while the article is under review
+submission/
+docs/research/manuscript/
+docs/research/templates/JAPI_*
+results/figures/japi/
+# Third-party paper text
+archive/docs/phases/phase_08/2509.00808_ACAM.md

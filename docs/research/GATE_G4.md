@@ -20,6 +20,12 @@ OSF: https://osf.io/635sf/overview
 - `b81bf61ed3` (R5 part 2) is the commit to quote. It adds code for §6 items 3, 7, 8 and 9, which the plan listed but part 1 had not implemented, and it adds clarifications in §8.
 - Neither commit trained or evaluated any R5 model beyond 1-epoch smoke runs on validation data.
 
+**Public release (2026-12-29).** The public repository starts with a new history, so the two commits above are not in
+it; the authors keep the full history. `PREREGISTRATION.md` has not changed since `b81bf61ed3`: its git blob is
+`637a2731f0834d0a007859ac8afc6867438cfa07` in that commit and here
+(`git rev-parse HEAD:docs/research/PREREGISTRATION.md`). Other commit hashes in the log, results and
+walkthroughs also refer to the full history. The OSF registration is the independent time-stamp.
+
 ## Pre-G4 checks done
 
 - Unit tests for the sampler, caliper augmentation, pipeline modes and transform parity, and for the primary-endpoint script on synthetic data: see `R5_WALKTHROUGH.md`.

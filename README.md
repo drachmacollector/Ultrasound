@@ -92,9 +92,20 @@ training. Devices, patient counts and known problems are in the [data cards](doc
 | `results/` | Tables, JSON results and [figures](results/figures/STUDY_FIGURES.md) |
 | `docs/research/` | [Proposal](docs/research/01_RESEARCH_PROPOSAL.md), [pre-registration](docs/research/PREREGISTRATION.md), [plans](docs/research/plans/), [walkthroughs](docs/research/walkthroughs/) and [research log](docs/research/RESEARCH_LOG.md) |
 | `tests/` | Unit tests, including checks for data leakage and frozen splits |
-| `archive/` | FetScan, the real-time demo this project began as (tag `legacy-fetscan-demo-v1`); no longer maintained |
+| `archive/` | FetScan, the real-time demo this project began as; no longer maintained |
 
 ## Status
 
-The planned experiments and follow-up analyses are complete. A review article based on them is being
-prepared for submission.
+The planned experiments and follow-up analyses are complete. A review article based on them has been
+submitted to a journal.
+
+This public history starts at the first public release. The plan registered on OSF before training is
+[PREREGISTRATION.md](docs/research/PREREGISTRATION.md), unchanged;
+[Gate G4](docs/research/GATE_G4.md) explains how to check it.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). It does not cover scan images, landmarks or dataset
+documentation from third parties, which keep the licences in the table under [Data](#data). Figures that
+show scans are credited in the [figure list](results/figures/STUDY_FIGURES.md). The three video contact
+sheets in `archive/` come from the [IUGC dataset](https://doi.org/10.5281/zenodo.17655183) (CC BY 4.0).

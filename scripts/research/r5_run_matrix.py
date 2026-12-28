@@ -42,6 +42,7 @@ LEGACY_VAL = PREDS / "legacy_convnext_s42" / "fpdb_val.parquet"
 SANITY_TOL = 0.02
 DIVERGED = 0.5
 MIN_FREE_MB = 6000
+PREREG_BLOB = "637a2731f0834d0a007859ac8afc6867438cfa07"  # PREREGISTRATION.md at b81bf61ed3 (GATE_G4.md)
 
 
 def matrix() -> list[tuple[str, str, int]]:
@@ -62,6 +63,13 @@ def check_g4() -> str:
     m = re.search(r"^PREREGISTRATION commit: ([0-9a-f]{7,40})", text, flags=re.M)
     if not m:
         raise SystemExit("Gate G4 not passed: no 'PREREGISTRATION commit: <hash>' line in GATE_G4.md")
+    known = subprocess.run(["git", "cat-file", "-e", f"{m.group(1)}^{{commit}}"], capture_output=True).returncode == 0
+    if not known:  # the public release starts a new history (GATE_G4.md): compare the registered file itself
+        blob = subprocess.run(["git", "rev-parse", "HEAD:docs/research/PREREGISTRATION.md"],
+                              capture_output=True, text=True).stdout.strip()
+        if blob != PREREG_BLOB:
+            raise SystemExit("Gate G4: PREREGISTRATION.md differs from the version registered on OSF")
+        return m.group(1)
     ok = subprocess.run(["git", "merge-base", "--is-ancestor", m.group(1), "HEAD"]).returncode == 0
     if not ok:
         raise SystemExit(f"Gate G4: PREREGISTRATION commit {m.group(1)} is not an ancestor of HEAD")
