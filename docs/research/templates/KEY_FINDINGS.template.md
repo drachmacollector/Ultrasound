@@ -1,11 +1,17 @@
 # Key findings: anatomy or acquisition in fetal-plane classifiers
 
-*A short brief for researchers building or evaluating ultrasound AI. Every number below is rendered from `results/json` (95% patient-clustered bootstrap CIs, B = 2000); full detail is in `RESULTS.md`. Public data only: FETAL_PLANES_DB for training; HC18, UCL and a five-centre African set for external testing. No clinical claims.*
+*A short brief for researchers building or evaluating ultrasound AI. Every number below is rendered from `results/json` (95% patient-clustered bootstrap CIs, B = 2000); full detail is in [RESULTS.md](RESULTS.md). Public data only: FETAL_PLANES_DB for training; HC18, UCL and a five-centre African set for external testing. No clinical claims.*
 
 Each finding is labelled by the strength of its evidence:
 - **[pre-registered]**: OSF registration before training, unmodified analysis code;
 - **[pre-specified]**: in the study plan before analysis;
 - **[post hoc]**: planned after earlier results were known.
+
+**Terms.**
+- **B0** is the baseline: the whole frame, resized. **B2** cleans the input: crop to the scan area (the *sector*), paint out measurement markers, and train with synthetic markers. **AFP** is the full pre-registered recipe: B2 plus machine-balanced sampling and style augmentation.
+- **EPG − area** is the share of heat-map energy on the annotated anatomy, minus the share of the image that the anatomy covers. Zero is no better than an even map.
+- **Balanced accuracy** is the average, over classes, of the share answered correctly. **External** means the three test sets from other hospitals, pooled.
+- More in the [glossary](METHODS_NOTES.md#1-glossary).
 
 ## 1. The acquisition is in the signal, but direct reliance on off-anatomy content is small
 
@@ -70,7 +76,7 @@ AFP combines input cleaning with training-time device invariance. The two parts 
 These are for reporting and preprocessing; they are not clinical.
 1. **Report external, per-device results with patient-clustered CIs.** In-distribution accuracy did not predict external behaviour here.
 2. **Split external errors into rejections and confusions.** Most external errors here were "Other" rejections, not anatomical confusions.
-3. **Clean the input before training and testing**: sector crop, marker inpainting, synthetic-caliper augmentation. The tool is `scripts/clean_ultrasound.py` (`INPUT_CLEANING.md`). Check its QC overlays; it does not remove dotted measurement traces.
-4. **Do not use saliency maps as evidence that a model "looks at the anatomy"** without a sanity check (Gate G3) and an association test against correctness.
+3. **Clean the input before training and testing**: sector crop, marker inpainting, synthetic-caliper augmentation. The tool is `scripts/clean_ultrasound.py` ([guide](INPUT_CLEANING.md)). Check its QC overlays; it does not remove dotted measurement traces.
+4. **Do not use saliency maps as evidence that a model "looks at the anatomy"** without a sanity check ([Gate G3](GATE_G3.md)) and an association test against correctness.
 5. **Test device-invariance methods against an input-cleaning baseline**, not only against plain resizing.
 6. **Treat device-balanced resampling with caution.** It is a common default for multi-device data, and here it cost external accuracy on both architectures without any in-distribution benefit.

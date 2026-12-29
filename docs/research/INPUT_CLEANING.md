@@ -1,22 +1,23 @@
-# Input cleaning for 2-D fetal ultrasound frames (R7 E11)
+# Input cleaning for 2-D fetal ultrasound frames
 
 This is a label-free preprocessing step that removes two acquisition artefacts before a classifier sees the image:
 - the screen around the imaging sector;
 - the measurement markers inside it.
 
-It is the preprocessing of the study's B2 arm. In this study it was the single change that most improved performance on external devices.
+It is the preprocessing of the study's B2 arm (cleaned input). In this study it was the single change that most improved performance on external
+devices. Code names are explained in the [glossary](METHODS_NOTES.md#1-glossary).
 
 **Status:**
 - a research tool, not a validated clinical device;
 - all evidence below is from public datasets;
-- the decomposition analyses are post hoc (`plans/R7_POSTHOC_FOLLOWUP.md`).
+- the decomposition analyses are post hoc ([Methods notes, section 5.1](METHODS_NOTES.md#51-r7-which-part-helps-commit-416af4b-2026-11-14-1248)).
 
 ## What it does
 
 `src/preprocess/clean.py::clean_image` (CLI: `scripts/clean_ultrasound.py`):
 
 1. **Sector segmentation.** The imaging fan, or linear/full-frame field, is separated from the dark screen background. The threshold is the background level, not Otsu, because Otsu cut away dark fluid inside the fan (R1).
-2. **Overlay detection**, with the frozen R1.5 parameters:
+2. **Overlay detection**, with fixed settings (`data/processed/audit/overlay_params.json`):
    - UI text and labels anywhere on the frame;
    - device-label glyphs inside the fan's hull, which are removed from the sector;
    - cross-shaped caliper markers inside the sector (normalised cross-correlation templates).
@@ -71,4 +72,5 @@ Short reading. This is exploratory and not a clinical claim.
 
 ## Licence and citation
 
-The tool is part of this repository's code. If you use it, cite the study (manuscript in preparation) and the R1/R5 walkthroughs for the detector parameters.
+The tool is part of this repository's code. If you use it, please cite the repository
+([CITATION.cff](../../CITATION.cff)). The detector was tested in [Gate G1](GATE_G1.md).

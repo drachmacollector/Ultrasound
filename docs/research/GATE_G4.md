@@ -1,39 +1,26 @@
-# Gate G4: pre-registration before any R5 training run
+# Gate G4: pre-registration before any training run of the main experiment
 
-`scripts/research/r5_run_matrix.py` refuses to run the 24-run matrix until both lines below are filled in:
-- a line `OSF: https://...` giving the OSF registration;
-- a line `PREREGISTRATION commit: <hash>` naming a commit that is an ancestor of HEAD.
-
-One-epoch smoke runs (`--smoke`, into `runs/_smoke/`) are allowed before G4. They are not evaluated on test or external sets.
-
-## Status: passed (2026-11-13)
-
-1. ✅ `docs/research/PREREGISTRATION.md` is written and committed. The commit hash is below.
-2. ✅ **PI action:** lodge PREREGISTRATION.md on OSF. The step-by-step guide is `docs/research/OSF_REGISTRATION_GUIDE.md`. Short version: (osf.io → Registrations → "OSF Preregistration"). Attach or paste the file, and quote the commit hash. Then replace the placeholder line below with the registration URL.
-3. ✅ Commit this file. The matrix then starts (`python scripts/research/r5_run_matrix.py`, about 24–36 GPU-hours).
+**Passed on 2026-11-13.** `scripts/research/r5_run_matrix.py` trains the 24 runs only if the two lines below are present and the
+commit is part of the history. (Without that history, for example in a source archive, it compares the registered file itself.)
 
 PREREGISTRATION commit: b81bf61ed3
 OSF: https://osf.io/635sf/overview
 
-**Commit history of the registered plan.**
-- `91a54aedbc` (R5 part 1) first committed the document.
-- `b81bf61ed3` (R5 part 2) is the commit to quote. It adds code for §6 items 3, 7, 8 and 9, which the plan listed but part 1 had not implemented, and it adds clarifications in §8.
-- Neither commit trained or evaluated any R5 model beyond 1-epoch smoke runs on validation data.
+## Record
 
-**Public release (2026-12-29).** The public repository starts with a new history, so the two commits above are not in
-it; the authors keep the full history. `PREREGISTRATION.md` has not changed since `b81bf61ed3`: its git blob is
-`637a2731f0834d0a007859ac8afc6867438cfa07` in that commit and here
-(`git rev-parse HEAD:docs/research/PREREGISTRATION.md`). Other commit hashes in the log, results and
-walkthroughs also refer to the full history. The OSF registration is the independent time-stamp.
+- `91a54aedbc` first committed [PREREGISTRATION.md](PREREGISTRATION.md).
+- `b81bf61ed3` is the registered version. It added code for four analyses that the plan listed but the first version had not
+  implemented (section 6, items 3, 7, 8 and 9), and clarifications in section 8.
+- Before registration, no model of this experiment was trained or evaluated beyond one- and two-epoch trial runs on validation data.
+- The plan was lodged on OSF on 2026-11-13, quoting `b81bf61ed3`. OSF showed it as pending when the gate was committed (`7f61029`);
+  OSF approves automatically after 48 hours and uses the submission date.
+- Training started after that commit.
 
-## Pre-G4 checks done
+## Check it yourself
 
-- Unit tests for the sampler, caliper augmentation, pipeline modes and transform parity, and for the primary-endpoint script on synthetic data: see `R5_WALKTHROUGH.md`.
-- Letterbox caches built and keyed: `data/processed/cache/sector_letterbox*/cache_manifest.json`.
-- Smoke runs: see `R5_WALKTHROUGH.md`.
+```bash
+git diff b81bf61ed3 HEAD -- docs/research/PREREGISTRATION.md scripts/research/r5_primary_endpoint.py   # prints nothing
+git rev-parse HEAD:docs/research/PREREGISTRATION.md    # 637a2731f0834d0a007859ac8afc6867438cfa07
+```
 
-## Registration record
-
-- Lodged by the PI on 2026-11-13: https://osf.io/635sf/overview, quoting commit `b81bf61ed3`.
-- At the time of this commit OSF showed it as **pending approval**. OSF approves it automatically after 48 h, and the approval date is the submission date.
-- The matrix starts after this commit, so the gate time-stamp precedes every full run.
+The first command shows that the plan and the script for the main result have not changed since registration.

@@ -3,6 +3,8 @@
 Every number below is rendered from `results/json/*.json` by `scripts/research/render_results.py`. Estimates are point [95% patient-clustered bootstrap CI] (B = 2,000). Δ values are paired.
 *Illustrative re-analysis of publicly available datasets; not a clinical study.*
 
+Experiment, gate and arm names (E1–E15, G1–G4, B0, B1, B2, AFP) are explained in the [glossary](METHODS_NOTES.md#1-glossary). "Legacy" means the six original models, FPDB is FETAL_PLANES_DB, and *external* means HC18, UCL and the African set together.
+
 ## Data
 
 FETAL_PLANES_DB: {{E1.n_images}} images from {{E1.n_patients}} patients. External sets:
@@ -145,7 +147,7 @@ Full tables are in `results/tables/R5_primary.md`, `R5_evaluation.md` and `R5_fm
 
 ## Post-hoc exploratory: where does the external gain come from? (R7: E9, E10)
 
-*Planned after the R5 results (`plans/R7_POSTHOC_FOLLOWUP.md`); not pre-registered. Seed-averaged paired patient-cluster bootstrap on the R5 primary endpoint.*
+*Planned after the R5 results ([Methods notes, section 5](METHODS_NOTES.md#5-post-hoc-plans)); not pre-registered. Seed-averaged paired patient-cluster bootstrap on the R5 primary endpoint.*
 
 - **Input-cleaning ladder** (pooled external balanced accuracy):
 
@@ -204,6 +206,8 @@ Full tables: `results/tables/E9.md`, `E10.md`.
 Full tables: `results/tables/E12.md`, `E13_per100.md`, `E14_pilot.md`, `E15_own_hospital.md`.
 
 ## Deviations
+
+Changes from the plan, as recorded in the [research log](RESEARCH_LOG.md). Entries without a deviation are left out.
 
 {{@deviations}}
 

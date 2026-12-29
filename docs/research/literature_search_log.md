@@ -1,4 +1,4 @@
-# Literature search log (R6 C.1)
+# Literature search log
 
 **Inclusion rules (fixed before screening):**
 - Peer-reviewed articles or preprints, 2015–2026, English.
@@ -40,7 +40,7 @@ Each search block lists the date, database, exact query, filters and hit count. 
 - arXiv abstract pages: Adebayo 2018, Mikolaj 2023, Wong 2025, Barrientos 2026 and Maani 2025.
 - Di Vece is now published in *Sci Rep* 2026 (PMID 41981094), and its row was updated to that version.
 - Geirhos 2020 was checked against its Semantic Scholar record, because the publisher page needs a login.
-- Verified later the same day from full-text PDFs supplied by the user (`docs/research/background/`): DeGrave 2021 (*Nat Mach Intell* 3:610–9), Saporta 2022 (*Nat Mach Intell* 4:867–78), the ICMR 2023 guideline (ISBN 978-93-5811-343-3; notes in `background/ICMR_2023_notes.md`), and the article number of Di Vece 2026 (16:17405).
+- Verified later the same day from full-text PDFs (not in the repository): DeGrave 2021 (*Nat Mach Intell* 3:610–9), Saporta 2022 (*Nat Mach Intell* 4:867–78), the ICMR 2023 guideline (ISBN 978-93-5811-343-3), and the article number of Di Vece 2026 (16:17405).
 - Still unverified: Lim 2024 (*WFUMB Ultrasound Open*), where the publisher returned a placeholder page; and Phutke 2018 (IJME), whose article page was not found.
 
 **Notes**

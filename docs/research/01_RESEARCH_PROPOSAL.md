@@ -1,5 +1,9 @@
 # Research Proposal — Anatomy or Acquisition?
 
+> **Historical document.** This is the plan written before the study, kept unchanged below because the
+> [pre-registration](PREREGISTRATION.md) refers to it. It is not a report of what was found: see [Key findings](KEY_FINDINGS.md) and
+> [Results](RESULTS.md). Some files it names have since moved or been removed; [Methods notes](METHODS_NOTES.md) links to the originals.
+
 **Working title:** *Anatomy or Acquisition? Auditing shortcut reliance and anatomical grounding of deep-learning fetal standard-plane classifiers, with multi-device external validation.*
 
 **Repository:** `drachmacollector/Ultrasound` (audited at commit `b854a34`, 2026-11-09)

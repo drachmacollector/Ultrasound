@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, the per-image predictions or the image-cleaning tool, please cite this repository."
+type: software
+title: "Anatomy or Acquisition? An audit of fetal ultrasound view classifiers"
+authors:
+  - family-names: Bhadade
+    given-names: Nakul
+date-released: "2026-12-29"
+license: MIT
+url: "https://github.com/drachmacollector/Ultrasound"
+repository-code: "https://github.com/drachmacollector/Ultrasound"
+identifiers:
+  - type: url
+    value: "https://osf.io/635sf/overview"
+    description: "Pre-registration of the main experiment"
+keywords:
+  - fetal ultrasound
+  - external validation
+  - shortcut learning
+  - image classification

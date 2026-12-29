@@ -1,5 +1,6 @@
 > **SUPERSEDED (2026-11, research pivot).** Numbers here use image-level bootstrap and a single seed.
-> Authoritative results: `docs/research/RESULTS.md`. Kept for provenance only (tag `legacy-fetscan-demo-v1`).
+> Current results: [RESULTS.md](../../docs/research/RESULTS.md). Kept because the study's reproduction check (Gate G2) quotes it.
+> Files it mentions are at commit [`b854a34`](https://github.com/drachmacollector/Ultrasound/tree/b854a34b2c877acd2824e69046ba516171a6804c); see the [project history](../../docs/HISTORY.md).
 
 # Cross-Device Backbone Comparison
 

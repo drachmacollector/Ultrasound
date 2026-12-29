@@ -1,8 +1,11 @@
 # Research Log: Anatomy or Acquisition?
 
-One entry per task (format: `docs/research/plans/00_INDEX_AND_VERIFIED_FACTS.md §2.5`).
-Numbers are quoted from `results/json/*.json`, never typed by hand. Lines starting with
-`deviation:` are collected into RESULTS.md → Deviations.
+One dated entry per task, in the order the work was done. Names such as R3, E5 or G1 are explained in the
+[glossary](METHODS_NOTES.md#1-glossary). Lines starting with `deviation:` are collected into
+[RESULTS.md](RESULTS.md) under "Deviations".
+
+Entries describe the repository as it was on that day, so some files they name have since been removed.
+They are at commit [`7a5017a`](https://github.com/drachmacollector/Ultrasound/tree/7a5017ac986ef2d440bda3026823a4e282f9b36f).
 
 ---
 
@@ -169,46 +172,14 @@ outputs: `results/{json,tables}/E12.*`, `E13_per100.*`, `E14_pilot.*`, `results/
 outcome: see the R8 section of RESULTS.md. Calipers drawn onto clean FPDB test scans change about 1 in 100 answers of the six legacy models; removing detected calipers from external scans changes about 2 in 100, mostly wrong to right. The manuscript's caliper message was toned down to match.
 deviation: post hoc throughout (R8 plan).
 
-## 2026-12-07 — R8: JAPI submission draft v1
-outputs: `docs/research/templates/JAPI_SUBMISSION.template.md` → `docs/research/manuscript/JAPI_submission_v1.md` (12 JSON files, 0 pending), `scripts/research/make_japi_figures.py` → `results/figures/japi/`, `scripts/manuscript/{build_japi_submission.js,export_pdf.ps1,similarity_check.py,japi_meta.json}`, `docs/research/manuscript/japi/{cover_letter,declarations,sanra_checklist}.md`, `submission/JAPI_draft_v1/` (docx and PDF are generated, not tracked; README and similarity report tracked), `docs/research/walkthroughs/R8_WALKTHROUGH.md`
-outcome: JAPI's Author Instructions, Instruction to Contributors, portal manual, copyright form and recent JAPI AI articles were read. The manuscript meets the stricter limits (abstract 192 of 200 words; text 1,948 of 2,000; 26 of 40 references; three authors) and the newer layout rules. The local similarity pre-check found no shared run of 8 or more words apart from an institution name. A Google Doc copy was created in the corresponding author's Drive. New `ci` renderer modifier with a test; RESULTS.md has an R8 section, so the orphan check is clean; all tests pass.
-deviation: the older 16-page limit cannot be met with double spacing; it is flagged for the authors in the submission README.
-
-## 2026-12-07 — R8: JAPI draft v1, revision 2 (India relevance, authors, readable PDF)
-outputs: template and rendered manuscript; `scripts/manuscript/{japi_meta.json,build_readable_pdf.py,build_japi_submission.js}`; `docs/research/manuscript/japi/cover_letter.md`; `docs/research/plans/R9_INDIA_RELEVANCE.md` (proposal only); submission README and similarity report
-outcome:
-- The manuscript gains a "Why This Matters for India" section and an India-first Introduction. Seven new references (33 in total), each checked against its source:
-  - the 2024 Civil Registration System births figure;
-  - Health Dynamics of India 2022–23 for the CHC specialist shortfall;
-  - the PC-PNDT six-month training rules (G.S.R. 14(E), 9 January 2014);
-  - the CDSCO guidance on medical device software (CDSCO/MD/GD/MDSW/01/2026);
-  - the GARBH-Ini GAUGE model, whose external error and rejection rate rose at a New Delhi site;
-  - an Indian neural tube defect model;
-  - an industry model trained partly on Indian scans.
-- Counts: text 1,991 of 2,000 words; abstract 192.
-- Co-author designations come from PubMed (Additional Professors, TNMC & BYL Nair Ch. Hospital; their ORCiDs match). The corresponding author's email and phone were supplied by him.
-- Similarity pre-check: 0.2% (the PC-PNDT Act name).
-- The review PDF is now a reader-friendly HTML→PDF render (13 pages), not the submission layout.
-- The Google Doc was updated in place with minimal paragraph edits; a re-read diff against the new review-copy docx shows no differences.
-
-deviation: none to the study. Degrees of both co-authors and the postal address remain to be confirmed (submission README).
-
-## 2026-12-16 — R8: JAPI draft v2 (co-author review, physician and MICU/CCU focus)
-outputs: `docs/research/templates/JAPI_SUBMISSION_v2.template.md` → `docs/research/manuscript/JAPI_submission_v2.md` (12 JSON files, 0 pending); `docs/research/manuscript/japi/{cover_letter,declarations,sanra_checklist}_v2.md`; `scripts/manuscript/build_japi_submission.js` (`--version v2`; v1 output unchanged, checked by a rebuild into a scratch folder: same counts); new `scripts/manuscript/build_gdoc_styled.js`; `submission/JAPI_draft_v2/` (README, REVISION_NOTES_v2, similarity report tracked; docx generated); Google Doc "JAPI draft v2 (co-author working copy)" (id 1t9pKknUUEwVdDEoZxBpd-9WJUqRivvGfDfYYnZbRuZQ) uploaded from the styled docx
-outcome: every item of Dr. Rakesh Bhadade's review mapped to a change (REVISION_NOTES_v2.md). Main text rewritten for physicians in the MICU and CCU; technical details moved to a new Supplementary Appendix (rendered from the same JSON). Counts: abstract 189, main text 1,806, abstract + text 1,995 (limit 2,000 under either reading); 33 references, in order of first citation (script check). Five new references checked against PubMed (Tripathy 2024, Joseph 2018, Blanco 2019, Lammers 2023, Narang 2021); five v1 references dropped. AI declaration written on the model of the MAHAJAPI sample, without ChatGPT. Similarity pre-check 0.2% (PC-PNDT Act name).
-deviation: none to the study. The per-100 cleaning effect (+1.9 correct) is the paired E13 B2−B0 comparison for ConvNeXt-Tiny; the pre-registered endpoint remains balanced accuracy (reported in the supplement).
-
-## 2026-12-17 — R8: JAPI v2 citation and reference format, JAPI-style Google Doc
-run_id: none (manuscript formatting); git hash before: eff3096
-outputs: `docs/research/templates/JAPI_SUBMISSION_v2.template.md` (citations moved after each sentence's full stop and merged, `.[1,2]`/`.[5-11]`; reference list replaced) → `docs/research/manuscript/JAPI_submission_v2.md` (12 JSON files, 0 pending); `scripts/manuscript/build_japi_submission.js` (v2: superscript citations with Word links to bookmarks `ref_n`; v1 output unchanged, counts 192/1,991 re-checked); `scripts/manuscript/build_gdoc_styled.js` (JAPI look: Letter, three columns, navy, Source Sans Pro); `submission/JAPI_draft_v2/*` rebuilt; README and REVISION_NOTES_v2 updated; CLAUDE.md citation rule updated.
-outcome: at the corresponding author's request, citations are superscript after the full stop, linked to their reference; 26 PubMed-indexed references are PubMed's "Cite" (NLM) text verbatim from NCBI's citation exporter (ref 29 FetalCLIP now the published NPJ Digit Med 2026 article, PMID 42321373); 7 non-PubMed sources written in NLM order from the publisher's own citation details (Nature article metadata, NeurIPS BibTeX, ICMR title page with ISBN, CDSCO cover page, India Code). Citation order re-checked by script (33 listed, 33 cited, in order). Counts: abstract 189, main text 1,776, together 1,965 (wording unchanged; merged citation groups no longer count as words). The Google Doc (same id and link) was restyled in place through the Docs API to the look of published JAPI articles and checked in a PDF export (9 pages, Source Sans Pro embedded, 36 internal citation links). Similarity pre-check 0.0%. pytest render/ci/japi subset and orphan-JSON check rerun.
-deviation: JAPI's Instruction to Contributors asks for bracketed reference numbers; superscripts were used on the user's instruction (JAPI prints superscripts). In the Google Doc the reference paragraphs use the Heading 6 style so that citations can link to them (the Docs API cannot create bookmarks).
-
-## 2026-12-18 — R8: JAPI v2 cover letter in the format of the authors' earlier JAPI letter
-run_id: none (manuscript formatting); git hash before: 16ce172
-outputs: new `scripts/manuscript/cover_letter_japi.js` and `scripts/manuscript/count_pages.ps1`; `scripts/manuscript/build_japi_submission.js` (v2 writes the cover letter after the blinded manuscript and records `manuscript_pages` in counts.json; v1 unchanged); `scripts/manuscript/japi_meta.json` (co-author degrees and "Dr"); `docs/research/manuscript/japi/cover_letter_v2.md` removed (no longer used); `submission/JAPI_draft_v2/` rebuilt, README updated
-outcome: at the user's request the cover letter follows `submission/covering letter.docx` (another JAPI submission by a co-author): three pages, Calibri 11 pt, A4. Page 1 letter to the Editor with the guarantor statement and Nil declarations, page 2 the contributors' certification and copyright transfer, page 3 authors, article type, title, corresponding author and counts (abstract 189, text 1,776, from the rendered manuscript; 16 manuscript pages as laid out by Word). The template's typing slips were corrected (e.g. "intent", "not one with", "with or without for", "non-contributions") and its unfinished line "We would like to suggest following for the article." left out. Added to the template: permissions note on the dataset images, ethics approval not required, Supplementary Appendix, and the figure and table counts. Co-author degrees now come from that letter (title page rebuilt with them). Checked by a Word PDF export (3 pages).
-deviation: none to the study. "Nil" for support and conflicts follows the earlier letter and still needs the authors' confirmation; the declarations file keeps its placeholders.
+## 2026-12-07 to 2026-12-28 — R8: review article written and submitted
+run_ids: none (existing predictions only)
+outputs: the manuscript, letters and submission files are kept by the authors, not in this repository. Tracked: `results/{json,tables}/E15_own_hospital.*` and the per-image predictions in `results/preds/`
+outcome: the article presents the results per 100 scans, with technical details in a supplement. Its numbers were rendered from `results/json`.
+outcome: references added after the November searches and checked against their sources: Indian birth registration figures (Civil Registration System 2024); Health Dynamics of India 2022–23; PC-PNDT training rules (G.S.R. 14(E), 2014); CDSCO guidance on medical device software (2026); the GARBH-Ini GAUGE model; an Indian neural tube defect model; an industry model trained partly on Indian scans; Tripathy 2024, Joseph 2018, Blanco 2019, Lammers 2023 and Narang 2021. FetalCLIP is cited as published in NPJ Digit Med 2026 (PMID 42321373).
+outcome: E15 (exploratory). The own-hospital figure of 94 per 100 covers all FPDB test images, including 1,678 non-standard ones, while the external sets contain standard views only. On standard views alone (n = 3,593) the same model is correct in 96.5 [95.8, 97.1], declines 3.3 [2.8, 4.0] and names the wrong anatomy in 0.17 [0.05, 0.31] per 100.
+outcome: the per-100 effect of cleaning quoted in the article (+1.9 correct) is the paired E13 comparison B2 − B0 for ConvNeXt-Tiny; the pre-registered endpoint remains balanced accuracy.
+deviation: E15 is post hoc and labelled exploratory. This entry condenses six entries about the manuscript.
 
 ## 2026-12-26 — README rewritten; GitHub About updated
 run_id: none (documentation); git hash before: 282a24a
@@ -216,21 +187,16 @@ outputs: `README.md` (findings with 95% CIs, input-cleaning tool, set-up, data, 
 outcome: README numbers were typed from KEY_FINDINGS.md, `results/tables/E13_per100.md` and `results/tables/E9.md`; the user allows typed numbers when they are the study's own results. Checked on a fresh clone: the cleaning tool runs, and the tests pass (three prediction tests failed with the GPU hidden and passed with it visible). FETAL_PLANES_DB and the African set are listed as CC BY 4.0 on Zenodo (checked today).
 deviation: none to the study.
 
-## 2026-12-27 — R8: JAPI final submission check and portal files
-run_id: none (manuscript packaging); git hash before: 7f1853e
-outputs: new `scripts/manuscript/build_final_upload.py`; `submission/JAPI final submission/Upload to JAPI portal/` (git-ignored: cover letter, title page, blinded manuscript, three tables, declarations, SANRA checklist, supplement, figures, JAPI's blank copyright form)
-outcome: the co-authors' `JAPI Review.docx` was split into one file per component with no change of wording (script check: all 91 paragraphs and tables identical). Counts: abstract 198, text 1,810, 33 references. All numbers equal the rendered v2 manuscript, which re-renders identically from results/json; the 26 PubMed references match PubMed (title, DOI, PMCID) and none is retracted. Author list is now six, corresponding author Dr Rakesh Bhadade, as on the signed forms. Errors in the forms and proposed manuscript changes were reported to the user, not applied.
-exploratory check (not in the manuscript): the own-hospital figure of 94 per 100 covers the whole FPDB test set including 1,678 non-standard images, while the external sets contain standard views only. Restricted to standard views (n = 3,593) the same model is correct in 96.5 (95% CI 95.8 to 97.1), declines 3.3 (2.8 to 4.0) and names the wrong anatomy in 0.17 (0.05 to 0.31) per 100.
-deviation: none to the study.
-
-## 2026-12-28 — R8: JAPI final revision approved by the first author
-run_id: none (existing predictions only); git hash before: d562ed3
-outputs: `scripts/research/e15_own_hospital_standard_views.py` → `results/json/E15_own_hospital.json`, `results/tables/E15_own_hospital.md`, one line in RESULTS; `submission/JAPI final submission/` (forms corrected, `JAPI Review.docx` revised, portal files rebuilt, `Bracketed citations/`, originals kept in `Old versions (before 27 Dec corrections)/`; all git-ignored); per-image predictions of the study models now tracked in `results/preds/`
-outcome: language slips fixed; abstract now states that cleaning raised wrong-body-part answers from about 1 to 3 per 100; like-for-like own-hospital figure added (96, 95% CI 96 to 97, exploratory); Figure 2 legend names the retrained baseline (84/15/1); Table 2 asks for at least 189 scans when the ceiling is 2 wrong answers per 100; claims about shared failures and reporting standards softened. Abstract 198 words, text 1,793, together 1,991; no new reference. A second cover letter says why the article suits JAPI. The first author's phone and email were removed from tracked files (they remain in the git history).
-deviation: none to the study. E15 is post hoc and labelled exploratory. The repository is still private, so the Data Availability link does not yet open for readers.
-
 ## 2026-12-29 — Repository prepared for public release
 run_id: none (repository housekeeping); git hash before: 4120131
 outputs: `LICENSE` (MIT, code only); README (status, licence); `results/figures/STUDY_FIGURES.md` (image credits, written by `make_figures.py`); `docs/research/GATE_G4.md` and `scripts/research/r5_run_matrix.py` (check the registered file by its git blob when the old commits are absent)
-outcome: manuscript drafts, submission files and a third-party paper's text are no longer tracked; they stay on the author's disk. The public history starts from one new commit. The full history is kept privately. PREREGISTRATION.md is byte-identical to the version quoted on OSF.
+outcome: manuscript drafts, submission files and a third-party paper's text are no longer tracked; they stay on the author's disk. PREREGISTRATION.md is byte-identical to the version quoted on OSF.
+deviation: none to the study. No result changed.
+
+## 2026-12-30 — Repository tidied for first-time readers
+run_id: none (repository housekeeping); git hash before: `7a5017a`
+outputs: new `docs/HISTORY.md`, `docs/research/METHODS_NOTES.md` and `CITATION.cff`; rewritten `README.md`, `REPRODUCE.md`, `DATA_CARDS.md` and `GATE_G4.md`
+outcome: removed the FetScan demo code (three reports kept), old console logs, one-off scripts, unused code, and the internal plans and progress reports, which METHODS_NOTES.md condenses. Manuscript tools and dataset readmes are no longer tracked. The full history stays public, including the registered commit `b81bf61ed3`; an earlier note here said otherwise.
+outcome: checks: all tests pass; training inputs are bit-identical before and after; the frozen splits can be rebuilt exactly; nine scripts run on a fresh copy without images or a GPU and reproduce their JSON files and tables exactly. The benchmark licence (CC BY-NC-SA 4.0) was confirmed at the UCL repository.
+outcome: corrected: README now compares own-hospital and new-hospital results on standard views only (E15); the most common image sizes in the old data notes were wrong and now follow E1; the image audit is described as rated by a vision model, not a person.
 deviation: none to the study. No result changed.

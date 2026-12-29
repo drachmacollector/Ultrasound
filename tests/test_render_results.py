@@ -24,7 +24,7 @@ def store(tmp_path: Path):
 
 def test_render_formats(store, tmp_path: Path) -> None:
     log = tmp_path / "log.md"
-    log.write_text("## A\noutcome: x\ndeviation: one\n## B\ndeviation: two\ndeviation: three\n", encoding="utf-8")
+    log.write_text("## A\noutcome: x\ndeviation: one\n## B\ndeviation: two\ndeviation: three\n## C\ndeviation: none; as planned\n", encoding="utf-8")
     tpl = ("AUROC {{E2.prior.auroc}}; bare {{ E2.prior.auroc | bare, dp=2 }}; Δ {{E2.delta}}; "
            "pct {{E2.share|pct}}; n {{E2.n}}; ok {{E2.ok}}; m {{E2.methods|join}}; idx {{E2.seq.0.x|dp=1}}\n{{@deviations}}")
     out, missing = rr.render(tpl, store, log=log)
@@ -36,6 +36,7 @@ def test_render_formats(store, tmp_path: Path) -> None:
     assert "m gradcam, occlusion" in out and "idx 1.5" in out
     assert rr.render("{{E2.a~b|dp=1}}", store)[0] == "2.0"
     assert "**A**\n\n- one" in out and "- two\n- three" in out
+    assert "**C**" not in out and "as planned" not in out                # 'none' is not a deviation
     assert set(store.used) == {(store.root / "E2.json").as_posix()}
 
 

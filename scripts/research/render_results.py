@@ -125,12 +125,14 @@ class Store:
 
 
 def deviations(log: Path = LOG) -> str:
-    """'deviation:' lines from the research log, grouped under their entry heading."""
+    """'deviation:' lines from the research log, grouped under their entry heading ('none' lines are skipped)."""
     out, head = [], None
     for line in log.read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             head = line[3:].strip()
         elif line.startswith("deviation:"):
+            if re.match(r"deviation:\s*none\b", line):
+                continue
             if head is not None:
                 out.append(f"\n**{head}**\n")
                 head = None
