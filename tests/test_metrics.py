@@ -65,16 +65,6 @@ def test_rejection_rate_hand() -> None:
     assert M.rejection_rate(np.array(["Head", "Other", "Cervix", "Head"]), ["Head"]) == 0.5
 
 
-def test_error_decomposition_hand() -> None:
-    """Errors: Head->Other (rejection), Head->Abdomen (confusion), Abdomen->Thorax (absent)."""
-    true = np.array(["Head", "Head", "Abdomen", "Femur", "Head"])
-    pred = np.array(["Other", "Abdomen", "Thorax", "Femur", "Head"])
-    d = M.error_decomposition(true, pred, ["Head", "Abdomen", "Femur"])
-    assert d["n_errors"] == 3
-    assert d["rejection_other"] == d["absent_class"] == d["confusion"] == pytest.approx(1 / 3)
-    assert d["rejection_other"] + d["absent_class"] + d["confusion"] == pytest.approx(1.0)
-
-
 def test_ece_hand() -> None:
     """Bin conf 0.9: acc 0.8 -> 0.1 x 0.5; bin conf 0.6: acc 0.4 -> 0.2 x 0.5. ECE = 0.15."""
     conf = np.array([0.9] * 5 + [0.6] * 5)

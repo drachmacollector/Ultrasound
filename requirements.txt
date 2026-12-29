@@ -18,5 +18,5 @@ pyyaml
 pillow
 tensorboard
 grad-cam
-python-dotenv
 pytest
+# Optional, only for the FetalCLIP probe (docs/research/REPRODUCE.md): open_clip_torch==3.3.0, with timm kept at 1.0.28

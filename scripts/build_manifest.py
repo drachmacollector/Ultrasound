@@ -4,6 +4,9 @@ scripts/build_manifest.py
 Reads FETAL_PLANES_DB_data.csv and produces data/processed/manifest.csv with
 columns: image_path, patient_id, plane_label, brain_subplane_raw, source_machine,
 operator, original_split_flag.
+
+This is the input from which the frozen splits were made (scripts/patient_split.py).
+The study code reads the splits, not this manifest.
 """
 from pathlib import Path
 

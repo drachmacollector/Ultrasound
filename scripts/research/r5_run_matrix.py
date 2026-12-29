@@ -64,7 +64,7 @@ def check_g4() -> str:
     if not m:
         raise SystemExit("Gate G4 not passed: no 'PREREGISTRATION commit: <hash>' line in GATE_G4.md")
     known = subprocess.run(["git", "cat-file", "-e", f"{m.group(1)}^{{commit}}"], capture_output=True).returncode == 0
-    if not known:  # the public release starts a new history (GATE_G4.md): compare the registered file itself
+    if not known:  # e.g. a shallow clone or a source archive: compare the registered file itself
         blob = subprocess.run(["git", "rev-parse", "HEAD:docs/research/PREREGISTRATION.md"],
                               capture_output=True, text=True).stdout.strip()
         if blob != PREREG_BLOB:

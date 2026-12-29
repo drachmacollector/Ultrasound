@@ -2,16 +2,16 @@
 src/data/class_weights.py
 
 Computes inverse-frequency class weights from train.csv and persists them to
-data/processed/class_weights.json for use in Phase 4 training.
+data/processed/class_weights.json, which every config reads.
+
+Usage:  python -m src.data.class_weights
 
 Weighting formula: w_i = (N_total / (N_classes * N_i)) / mean(all w_i)
 This normalizes so the average weight is 1.0, which avoids needing to tune
 the learning rate relative to the loss scale when switching imbalance strategies.
 
-Design choice: committed to class-weighted cross-entropy as the primary
-imbalance strategy (see 04_MODEL_TRAINING.md §3 and configs/). This is simpler
-than WeightedRandomSampler and produces equivalent gradient scaling, while
-being easier to reason about when combined with other regularization.
+The weights go into the cross-entropy loss of every arm except those that balance
+classes by sampling (src/train/sampler.py).
 """
 import json
 from pathlib import Path

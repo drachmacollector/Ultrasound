@@ -6,7 +6,7 @@ projection into model-input space.
 
 * Head: ellipse with OFD as the major axis and BPD as the minor axis.
 * Abdomen: ellipse on TAD / APAD; the longer of the two is the major axis (the FP release does
-  not order them consistently, plans/00 §3.2).
+  not order them consistently, docs/research/METHODS_NOTES.md 2.2).
 * Femur: capsule around the FL segment, thickness ``max(3, rel_width * |FL|)``, round caps.
 
 Ellipses: centre = midpoint of the major-axis landmarks, semi-axes |major|/2 and |minor|/2,

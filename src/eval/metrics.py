@@ -30,7 +30,6 @@ __all__ = [
     "balanced_accuracy",
     "macro_f1",
     "rejection_rate",
-    "error_decomposition",
     "ece",
     "auroc",
     "risk_coverage",
@@ -105,28 +104,6 @@ def rejection_rate(pred: np.ndarray, present: Sequence) -> float:
     if pred.size == 0:
         return float("nan")
     return float((~np.isin(pred, np.asarray(list(present)))).mean())
-
-
-def error_decomposition(true: np.ndarray, pred: np.ndarray, present: Sequence,
-                        other_label: str = "Other") -> dict[str, float]:
-    """Among errors: shares predicted Other / a non-Other class absent from the set / a present class.
-
-    Shares sum to 1 (NaN if there are no errors). ``n_errors`` is returned as well.
-    """
-    true = np.asarray(true)
-    pred = np.asarray(pred)
-    present_arr = np.asarray(list(present))
-    err = true != pred
-    n = int(err.sum())
-    p = pred[err]
-    rej = p == other_label
-    absent = (~rej) & ~np.isin(p, present_arr)
-    conf = (~rej) & np.isin(p, present_arr)
-    if n == 0:
-        return {"n_errors": 0, "rejection_other": float("nan"), "absent_class": float("nan"),
-                "confusion": float("nan")}
-    return {"n_errors": n, "rejection_other": float(rej.mean()), "absent_class": float(absent.mean()),
-            "confusion": float(conf.mean())}
 
 
 def ece(conf: np.ndarray, correct: np.ndarray, n_bins: int = 15) -> float:

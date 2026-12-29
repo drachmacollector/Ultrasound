@@ -1,10 +1,10 @@
 """
-src/models/saliency.py  (R4.1)
+src/models/saliency.py
 
 Saliency maps in model-input space for the localisation audit.
 
     METHODS = ("gradcam", "gradcampp", "occlusion")
-    compute_saliency(model, x, targets, method, backbone_name) -> (B, H, W) float32
+    SaliencyEngine(model, backbone_name, method)(x, targets) -> (B, H, W) float32
 
 * ``gradcam`` / ``gradcampp`` use ``pytorch_grad_cam`` (GradCAM / GradCAMPlusPlus) on the layer
   given by ``src.models.gradcam.get_target_layer``. The library min-max normalises every map
@@ -221,14 +221,3 @@ class SaliencyEngine:
             p.requires_grad_(rg)
         self._requires_grad = {}
         self._occ_cache = {}
-
-
-def compute_saliency(model: nn.Module, x: torch.Tensor, targets: Sequence[Target], method: str,
-                     backbone_name: str, **kw) -> np.ndarray:
-    """One-shot convenience wrapper; use ``SaliencyEngine`` for repeated batches."""
-    fill = kw.pop("fill", None)
-    eng = SaliencyEngine(model, backbone_name, method, **kw)
-    try:
-        return eng(x, targets, fill)
-    finally:
-        eng.close()

@@ -12,7 +12,7 @@ native-resolution greyscale image before the geometric transform; ``meta`` carri
 Perturbed or re-preprocessed predictions must name a ``variant`` so files never collide.
 Other preprocess modes read their cache (``src.preprocess.pipeline.load_prepared``).
 
-Scoring columns (see plans/R2_EVALUATION_CORE.md §R2.2):
+Scoring columns (see docs/research/METHODS_NOTES.md, section 3):
   pred_fine          8-way argmax
   pred_full          collapse(pred_fine)                       <- primary, matches legacy scoring
   pred_full_summed   argmax over the 6 summed collapsed probabilities
@@ -54,7 +54,6 @@ Perturb = Callable[[np.ndarray, dict], np.ndarray]
 
 CATEGORY_COLS = ["dataset", "source_machine", "operator", "centre", "true_label", "true_collapsed",
                  "pred_fine", "pred_full", "pred_full_summed", "pred_restricted"]
-PROVENANCE_COLS = ["run_id", "ckpt_sha256", "git_hash", "preprocess_mode", "variant"]
 
 
 class FrameDataset(Dataset):

@@ -7,7 +7,7 @@ Builds docs/research/GATE_G1.md and results/json/G1.json from:
   data/processed/audit/ratings_raw/landmark_glance.txt      'idx ok(0/1)' landmark glance
   data/processed/metadata/acquisition_metadata.parquet      detector outputs
   results/json/R1_caliper_pairs.json, R1_landmark_linkage.json
-and applies the pre-specified decision rules (plans/R1_DATA_FOUNDATION.md §R1.9).
+and applies the pre-specified decision rules (docs/research/METHODS_NOTES.md, section 4).
 
 Usage:  python scripts/research/g1_report.py
 """

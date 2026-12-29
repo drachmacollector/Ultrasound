@@ -1,7 +1,7 @@
 """
 scripts/research/e9_run_ablation.py  (E9, POST-HOC: which AFP component costs external accuracy?)
 
-Planned on 2026-11-14 after the R5 results (docs/research/plans/R7_POSTHOC_FOLLOWUP.md); NOT pre-registered.
+Planned on 2026-11-14 after the R5 results (docs/research/METHODS_NOTES.md, section 5.1); NOT pre-registered.
 AFP = B2 + acquisition-balanced sampler (class weights off) + device-style augmentation, and AFP scored below
 B2 on the pooled external endpoint. Two single-component arms isolate the cost:
 

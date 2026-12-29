@@ -1,4 +1,4 @@
-"""Live code must never import archived legacy modules (archive/, realtime, smoothing, ACAM, multitask)."""
+"""Study code must never import the old demo (archive/, realtime, smoothing, ACAM, multitask)."""
 from __future__ import annotations
 
 import ast
@@ -41,4 +41,4 @@ def test_no_archived_imports() -> None:
 def test_archived_paths_gone_from_live_tree() -> None:
     for p in ("src/realtime", "src/smoothing", "src/models/acam.py", "src/models/multitask_model.py",
               "app_streamlit.py", "docs/phases", "docs/instructions"):
-        assert not Path(p).exists(), f"{p} should live under archive/"
+        assert not Path(p).exists(), f"{p} belongs to the old demo (docs/HISTORY.md)"

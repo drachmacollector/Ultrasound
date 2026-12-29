@@ -44,11 +44,11 @@ These PDFs show ultrasound scans from public datasets, with crops, heat-maps or 
 their own licences, not the MIT licence of the code.
 
 - **FETAL_PLANES_DB** (Burgos-Artizzu et al., doi:10.5281/zenodo.3904280, CC BY 4.0): `G3_randomisation_cascade.pdf`,
-  `R4_dev_grid_val.pdf`, `R4_saliency_grid.pdf`, `review_fig3_saliency.pdf`.
+  `R4_dev_grid_val.pdf`, `R4_saliency_grid.pdf`.
 - **Landmark benchmark, HC18 and UCL subsets** (Di Vece et al., doi:10.1038/s41598-026-47854-3, CC BY-NC-SA 4.0; HC18
-  also under the HC18 challenge terms, doi:10.5281/zenodo.1327317): `R4_saliency_grid.pdf`, `review_fig3_saliency.pdf`.
-  The landmark outlines in these two files and in `R4_dev_grid_val.pdf` also come from this benchmark, so all three
-  files are shared under CC BY-NC-SA 4.0.
+  also under the HC18 challenge terms, doi:10.5281/zenodo.1327317): `R4_saliency_grid.pdf`.
+  The landmark outlines in this file and in `R4_dev_grid_val.pdf` also come from this benchmark, so both files are
+  shared under CC BY-NC-SA 4.0.
 - **African fetal planes** (Sendra-Balcells et al., doi:10.5281/zenodo.7540448, CC BY 4.0):
   `clinical_fig_what_ai_sees.pdf`.
 """

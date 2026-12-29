@@ -6,7 +6,7 @@ import pytest
 import torch
 import torch.nn as nn
 
-from src.models.saliency import METHODS, SaliencyEngine, SumOfLogitsTarget, compute_saliency, normalised_fill
+from src.models.saliency import METHODS, SaliencyEngine, SumOfLogitsTarget, normalised_fill
 
 S = 32
 
@@ -112,13 +112,14 @@ def test_occlusion_set_target_is_sum_of_class_drops() -> None:
     np.testing.assert_allclose(maps.sum(axis=1), 0, atol=1e-5)
 
 
-def test_compute_saliency_wrapper_and_fill() -> None:
+def test_occlusion_with_fill_and_unknown_method() -> None:
     model = RegionNet().eval()
     x = inputs(1)
     fill = normalised_fill([0.0], (0.0, 0.0, 0.0), (1.0, 1.0, 1.0))
     assert fill.shape == (1, 3)
-    m = compute_saliency(model, x, [1], "occlusion", "toy", occlusion_patch=4, occlusion_stride=2,
-                         occlusion_amp=False, fill=fill)
+    eng = SaliencyEngine(model, "toy", "occlusion", occlusion_patch=4, occlusion_stride=2, occlusion_amp=False)
+    m = eng(x, [1], fill)
+    eng.close()
     assert m.shape == (1, S, S) and peak_in(m[0], 1)
     with pytest.raises(ValueError):
         SaliencyEngine(model, "toy", "lime")

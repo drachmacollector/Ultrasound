@@ -1,5 +1,5 @@
 """
-scripts/research/make_clinical_figures.py  (R8 O5: "what the AI sees" pictorial figure for the JAPI review)
+scripts/research/make_clinical_figures.py  (what the AI sees, before and after cleaning)
 
 Two example scans from the public African fetal-planes set (CC BY 4.0), chosen deterministically (first image_id,
 sorted): one from Ghana with >= 2 detected caliper crosses, one from Malawi with on-screen text. Columns:

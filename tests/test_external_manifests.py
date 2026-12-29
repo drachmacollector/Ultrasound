@@ -1,4 +1,4 @@
-"""External manifests (R1.2): schema, dataset-qualified patient IDs, verified counts."""
+"""External manifests: schema, dataset-qualified patient IDs, verified counts."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.data.dataset import ExternalDataset
+from src.data.dataset import validate_external_manifest
 
 EXT = Path("data/processed/external")
 pytestmark = [pytest.mark.data,
@@ -46,16 +46,13 @@ def test_no_fp_images(ext: pd.DataFrame) -> None:
     assert not ext["image_path"].str.contains("/FP/|/MULTICENTRE/", regex=True).any()
 
 
-def test_external_dataset_item() -> None:
-    ds = ExternalDataset(EXT / "african.csv")
-    item = ds[0]
-    assert tuple(item["image"].shape) == (3, 224, 224)
-    assert item["patient_id"].startswith("afr_") and item["label_collapsed"] in ExternalDataset.ALLOWED_LABELS
+def test_shipped_manifests_are_valid() -> None:
+    for name in ("hc18", "ucl", "african"):
+        validate_external_manifest(pd.read_csv(EXT / f"{name}.csv"), name)
 
 
-def test_external_dataset_rejects_fp(tmp_path: Path) -> None:
+def test_manifest_with_fp_images_is_refused() -> None:
     bad = pd.read_csv(EXT / "ucl.csv").head(2)
-    bad.loc[:, "image_path"] = "data/raw/ucl_hc18/images/FP/Head/x.png"
-    bad.to_csv(tmp_path / "bad.csv", index=False)
+    bad["image_path"] = "data/raw/ucl_hc18/images/FP/Head/x.png"
     with pytest.raises(ValueError, match="FP/MULTICENTRE"):
-        ExternalDataset(tmp_path / "bad.csv")
+        validate_external_manifest(bad)

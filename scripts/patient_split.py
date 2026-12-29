@@ -1,19 +1,25 @@
 """
 scripts/patient_split.py
 
-Splits the Train==1 pool of manifest.csv into train/val at the patient level,
-using StratifiedGroupKFold so per-class patient representation in val is
+Records how the frozen splits in data/splits/ were made. The study never regenerates them, so this
+script writes elsewhere and refuses data/splits/.
+
+Splits the Train==1 pool of manifest.csv (scripts/build_manifest.py) into train/val at the patient
+level, using StratifiedGroupKFold so per-class patient representation in val is
 checked and maximized rather than left to chance. The Train==0 pool becomes
 the in-distribution test set, untouched.
+
+Usage:  python scripts/patient_split.py --out-dir runs/_split_check
 """
+import argparse
 from pathlib import Path
 
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 
 MANIFEST_PATH = Path("data/processed/manifest.csv")
-SPLITS_DIR = Path("data/splits")
-TARGET_VAL_FRACTION = 0.15       # starting point per 03_DATA_PIPELINE.md -- adjust if step 3 below fails
+FROZEN_DIR = Path("data/splits")
+TARGET_VAL_FRACTION = 0.15
 MIN_PATIENTS_PER_CLASS_IN_VAL = 3  # raise/lower per actual per-class patient counts you observe
 RANDOM_STATE = 42
 
@@ -45,7 +51,9 @@ def find_best_val_fold(train_pool: pd.DataFrame, n_splits: int):
     return best_fold_idx, best_min_coverage, best_train_idx, best_val_idx
 
 
-def build_splits():
+def build_splits(out_dir: Path):
+    if out_dir.resolve() == FROZEN_DIR.resolve():
+        raise SystemExit("data/splits/ is frozen; choose another --out-dir")
     df = pd.read_csv(MANIFEST_PATH)
 
     test_df = df[df["original_split_flag"] == 0].copy()          # untouched in-distribution test
@@ -77,10 +85,10 @@ def build_splits():
     print("\nPer-class patient counts (train):")
     print(patient_counts_per_class(train_df))
 
-    SPLITS_DIR.mkdir(parents=True, exist_ok=True)
-    train_df.to_csv(SPLITS_DIR / "train.csv", index=False)
-    val_df.to_csv(SPLITS_DIR / "val.csv", index=False)
-    test_df.to_csv(SPLITS_DIR / "test.csv", index=False)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    train_df.to_csv(out_dir / "train.csv", index=False)
+    val_df.to_csv(out_dir / "val.csv", index=False)
+    test_df.to_csv(out_dir / "test.csv", index=False)
 
     print(f"\ntrain: {len(train_df)} images / {train_df['patient_id'].nunique()} patients")
     print(f"val:   {len(val_df)} images / {val_df['patient_id'].nunique()} patients")
@@ -88,4 +96,6 @@ def build_splits():
 
 
 if __name__ == "__main__":
-    build_splits()
+    ap = argparse.ArgumentParser(description="Rebuild the patient-level splits for comparison")
+    ap.add_argument("--out-dir", type=Path, required=True)
+    build_splits(ap.parse_args().out_dir)

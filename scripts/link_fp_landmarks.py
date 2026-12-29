@@ -33,7 +33,6 @@ sys.path.insert(0, ".")
 from src.data.paths import fpdb_image_id, fpdb_patient_id, norm_path, numeric_prefix  # noqa: E402
 
 ROOT = Path("data/raw/ucl_hc18")
-FPDB_IMAGES = Path("data/raw/fetal_planes_db/Images")
 OUT_DIR = Path("data/processed/landmarks")
 TABLE = Path("results/tables/R1_landmark_linkage.md")
 JSON_OUT = Path("results/json/R1_landmark_linkage.json")

@@ -10,7 +10,7 @@ BEFORE any transform is applied, so the albumentations pipeline always
 receives a 3-channel uint8 image and ToTensorV2 produces a [3, H, W] tensor.
 
 Both get_train_transform() and get_eval_transform() accept optional mean/std
-parameters so callers (train.py, lr_finder.py) can supply per-backbone
+parameters so callers (such as train.py) can supply per-backbone
 normalization values without duplicating the Compose pipeline definition.
 Default values are IMAGENET_MEAN / IMAGENET_STD, which are correct for all
 candidates except tf_efficientnetv2_s (whose config supplies 0.5/0.5).

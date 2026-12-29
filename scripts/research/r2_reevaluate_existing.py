@@ -17,7 +17,7 @@ Steps
   4. gate     results/json/G2.json, docs/research/GATE_G2.md
 
 Legacy reference values (G2 targets) are quoted from archive/docs/EVAL_REPORT.md and
-archive/docs/CROSS_DEVICE_BACKBONE_COMPARISON.md (tag legacy-fetscan-demo-v1).
+archive/docs/CROSS_DEVICE_BACKBONE_COMPARISON.md.
 
 Usage:  python scripts/research/r2_reevaluate_existing.py [--force] [--score-only] [--num-workers 4]
 """

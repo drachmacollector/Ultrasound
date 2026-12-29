@@ -3,7 +3,7 @@ scripts/research/check_orphan_json.py  (R6 D.3: every results JSON is used somew
 
 A file results/json/<stem>.json counts as used when its stem appears in the RESULTS template as a
 placeholder (``{{<stem>.``) or as ``<stem>.json`` in a figure/report source:
-results/figures/STUDY_FIGURES.md, make_figures.py, make_review_figures.py or render_box1.py.
+results/figures/STUDY_FIGURES.md or make_figures.py.
 Exit code 1 lists the orphans.
 
 Usage:  python scripts/research/check_orphan_json.py
@@ -16,8 +16,7 @@ from pathlib import Path
 
 JSON_DIR = Path("results/json")
 TEMPLATE = Path("docs/research/templates/RESULTS.template.md")
-FIGURE_SOURCES = (Path("results/figures/STUDY_FIGURES.md"), Path("scripts/research/make_figures.py"),
-                  Path("scripts/research/make_review_figures.py"), Path("scripts/research/render_box1.py"))
+FIGURE_SOURCES = (Path("results/figures/STUDY_FIGURES.md"), Path("scripts/research/make_figures.py"))
 
 
 def orphans(json_dir: Path = JSON_DIR, template: Path = TEMPLATE,

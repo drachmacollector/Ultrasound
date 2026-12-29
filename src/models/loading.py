@@ -8,7 +8,7 @@ always read from ``checkpoint["config"]``; nothing is hard-coded here.
 
 Checkpoints that must never be evaluated in this study are refused:
   * multitask detection checkpoints (trained on HC18/UCL -> external sets leaked),
-  * ACAM checkpoints (module archived; tag legacy-fetscan-demo-v1),
+  * ACAM checkpoints (module removed; see docs/HISTORY.md),
   * any checkpoint whose training CSV looks like a test/external manifest.
 """
 from __future__ import annotations
@@ -72,7 +72,7 @@ def check_admissible(state_dict_keys: list[str], cfg: dict[str, Any], ckpt_path:
         )
     if cfg.get("use_acam"):
         raise RefusedCheckpointError(
-            f"{ckpt_path}: ACAM checkpoint - the ACAM module is archived (tag legacy-fetscan-demo-v1)."
+            f"{ckpt_path}: ACAM checkpoint - the ACAM module was removed (docs/HISTORY.md)."
         )
     for key in ("train_csv", "val_csv"):
         if key in cfg:

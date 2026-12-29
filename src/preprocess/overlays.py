@@ -83,10 +83,6 @@ class Overlays:
     def caliper_score(self) -> int:
         return self.n_crosses + (self.n_dotted_lines if self.score_dotted_lines else 0)
 
-    @property
-    def any_overlay_mask(self) -> np.ndarray:
-        return (self.ui_mask | self.marker_mask).astype(np.uint8)
-
 
 def cross_template(size: int, kind: str, stroke: int = 1) -> np.ndarray:
     """Synthetic '+' or 'x' marker of odd ``size`` px on a black canvas (float32 0/1)."""

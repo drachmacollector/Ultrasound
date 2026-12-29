@@ -1,7 +1,6 @@
 # configs/convnext_tiny.yaml
 #
-# Added as a 6th backbone candidate during Phase 4 LR finder investigations.
-# Standard ImageNet parameters apply to this architecture variant.
+# Baseline settings. Standard ImageNet normalisation.
 # VRAM note: 224x224 at batch_size=64 with AMP fits within 8 GB on RTX 4060.
 
 backbone: convnext_tiny.fb_in22k_ft_in1k

@@ -12,7 +12,6 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-import numpy as np
 from sklearn.metrics import confusion_matrix
 
 from src.data.dataset import CANONICAL_CLASSES, NUM_CLASSES

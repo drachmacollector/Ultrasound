@@ -25,7 +25,8 @@ def test_out_dir_redirects() -> None:
 
 
 @pytest.mark.parametrize("opt", [{"preprocess_mode": "sector_crop"}, {"sampler": "uniform"},
-                                 {"style_aug": "yes"}, {"caliper_aug_p": 0.3}, {"use_acam": True}])
+                                 {"style_aug": "yes"}, {"caliper_aug_p": 0.3}, {"use_acam": True},
+                                 {"loss_fn": "focal"}])
 def test_unimplemented_options_rejected(opt: dict) -> None:
     with pytest.raises(NotImplementedError):
         assert_supported_options(opt)

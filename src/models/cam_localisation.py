@@ -1,56 +1,13 @@
 """
-from __future__ import annotations
-
 src/models/cam_localisation.py
 
-CAM-to-bounding-box extraction for weakly-supervised anatomical localisation.
+Turns a heat-map into one approximate box, used only for the CAM-box IoU against landmark boxes
+(src/localisation/metrics.py).
 
-Rationale: SonoNet (Baumgartner et al.) demonstrates that a classifier's
-  saliency maps can be thresholded into a bounding box without any detection
-  annotations.  This module applies the same principle to the Grad-CAM
-  heatmaps already produced by src/models/gradcam.py, requiring zero new
-  training and no detection annotations.
-
-Design (per Task 3.1 specification):
---------------------------------------
-1. INPUT: HxW float32 CAM heatmap in [0, 1] — the same array returned by
-   GradCAM()(input_tensor, targets)[0] (or cam_resized after resize to frame).
-
-2. THRESHOLD (two selectable methods):
-   - "otsu"       (default): cv2.threshold with cv2.THRESH_OTSU on a uint8
-     copy of the normalized heatmap.  Standard, parameter-free, well-
-     understood.  May produce an empty mask on very diffuse/flat CAMs — this
-     is the expected and correct behaviour (returns None).
-   - "percentile" (fallback): threshold at the P-th percentile of all pixel
-     values.  Selectable via method="percentile"; uses the `percentile`
-     argument (default 80.0).  Useful when Otsu is too permissive/restrictive
-     on a specific class during Task 3.3 spot-check.
-
-3. LARGEST CONNECTED COMPONENT (not raw bbox of all thresholded pixels):
-   cv2.connectedComponentsWithStats — selects the single component with the
-   largest area and takes its bounding rectangle.
-   Rationale: avoids a box spanning the whole image when the CAM has multiple
-   small disconnected hot regions — a failure mode directly documented in
-   archive/docs/EXPERIMENTS.md Grad-CAM spot-check notes ("Heatmap was split across
-   two disconnected regions... indicating diffuse uncertainty").
-
-4. MINIMUM AREA FILTER: suppress boxes smaller than `min_area_frac` of the
-   frame area (default 0.02 = 2%).  Guards against single-pixel cluster boxes.
-
-5. OUTPUT: (x1, y1, x2, y2) in pixel coordinates (top-left, bottom-right),
-   or None when:
-     - The CAM is all-zero or uniform (Otsu → empty mask)
-     - No connected component survives the minimum-area filter
-     - Any other degenerate input
-
-   None is a valid, expected outcome — callers must handle it gracefully.
-   This function NEVER raises on any syntactically-valid numpy array input.
-
-Important framing (from Task 3.2 honesty requirement):
-  The box produced here is a "weakly-supervised approximate region" derived
-  from classifier saliency, NOT a precisely localised anatomical boundary.
-  In this study its only use is the CAM-box IoU metric against landmark-derived
-  boxes (R4, src/localisation/metrics.py).
+Steps: scale the map to [0, 1]; threshold it (Otsu by default, or a percentile); keep the largest
+connected component, so that scattered hot spots do not stretch the box; take its bounding box; drop
+boxes smaller than ``min_area_frac`` of the image. Returns None when no box survives, for example on a
+flat map. That is an expected outcome, not an error.
 """
 from __future__ import annotations
 
@@ -62,7 +19,7 @@ import numpy as np
 log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# Public constants (callers may read these for UI display)
+# Defaults
 # ---------------------------------------------------------------------------
 
 #: Default thresholding method
@@ -212,35 +169,3 @@ def cam_to_bbox(
         x1, y1, x2, y2, box_area, method,
     )
     return (x1, y1, x2, y2)
-
-
-# ---------------------------------------------------------------------------
-# Smoke-test entry point
-# ---------------------------------------------------------------------------
-
-if __name__ == "__main__":
-    import sys
-    logging.basicConfig(level=logging.DEBUG, format="%(asctime)s [%(levelname)s] %(message)s")
-    log.info("cam_localisation smoke test")
-
-    # Single hot blob
-    cam_blob = np.zeros((64, 64), dtype=np.float32)
-    cam_blob[20:45, 15:50] = 1.0
-    box = cam_to_bbox(cam_blob)
-    assert box is not None, "Expected a box for a clear hot blob"
-    log.info("Single blob → box=%s  ✓", box)
-
-    # Flat CAM → None
-    cam_flat = np.full((64, 64), 0.5, dtype=np.float32)
-    box_flat = cam_to_bbox(cam_flat)
-    assert box_flat is None, "Expected None for flat CAM"
-    log.info("Flat CAM → None  ✓")
-
-    # All-zero CAM → None
-    cam_zero = np.zeros((64, 64), dtype=np.float32)
-    box_zero = cam_to_bbox(cam_zero)
-    assert box_zero is None, "Expected None for all-zero CAM"
-    log.info("Zero CAM → None  ✓")
-
-    log.info("All smoke tests passed.")
-    sys.exit(0)

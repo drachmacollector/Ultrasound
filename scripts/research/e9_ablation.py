@@ -1,5 +1,5 @@
 """
-scripts/research/e9_ablation.py  (R7 E9 analysis, POST-HOC; fixed in docs/research/plans/R7_POSTHOC_FOLLOWUP.md
+scripts/research/e9_ablation.py  (R7 E9 analysis, POST-HOC; fixed in docs/research/METHODS_NOTES.md 5.1
 before any E9 run)
 
 Inputs: results/preds/<arm>_<convnext|effv2s>_s<seed>/ for arms b0, b1, b2, afp (R5) and b2smp, b2sty (E9).
@@ -29,7 +29,6 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 sys.path.insert(0, ".")
@@ -48,7 +47,6 @@ LADDER = (("b1", "b0"), ("b2", "b1"), ("b2", "b0"))
 EXT_META = Path("data/processed/metadata/external_metadata.parquet")
 OUT_JSON = Path("results/json/E9.json")
 OUT_MD = Path("results/tables/E9.md")
-ALPHA = 0.05
 
 
 def rid(arm: str, bb: str, seed: int) -> str:

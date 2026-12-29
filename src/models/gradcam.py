@@ -1,16 +1,8 @@
 """
 src/models/gradcam.py
 
-Grad-CAM module using the pytorch-grad-cam library (grad-cam package).
-
-Design notes (PHASE_4_KICKOFF_PROMPT.md §11):
-- Uses pytorch_grad_cam library; does NOT hand-roll hooks the way inference.py did.
-- NO use_cuda= constructor argument — newer versions removed it; move the model
-  to the correct device yourself before calling.
-- get_target_layer() maps each known backbone to its last spatial conv block.
-  This is not optional: layer4[-1] is a ResNet convention that does NOT
-  generalize to RepVGG / MobileNetV3 / EfficientNet.
-- Identify layers by printing model.named_modules() — documented per backbone.
+Which layer of each backbone the heat-maps are computed from: its last spatial convolution block.
+The maps themselves are computed in src/models/saliency.py.
 
 Backbone → last spatial conv block mapping (verified 2026-07-26 with timm==1.0.28):
 
@@ -38,29 +30,12 @@ Note: these paths are resolved at runtime via _get_layer_by_path() to guard
 against timm version differences that might rename attributes.  A RuntimeError
 with a clear message is raised if the path doesn't resolve, prompting the user
 to re-inspect named_modules().
-
-WARNING — RepVGG reparameterization invalidates the verified path:
-_BACKBONE_LAYER_PATHS["repvgg_a1/a2"] was verified against the *training-time*
-multi-branch RepVGG graph (each RepVggBlock has separate 3×3, 1×1, and identity
-branches).  Phase 4 Step 6 (reparameterization) collapses that multi-branch
-structure into a single plain conv stack, which changes the module tree.
-After reparameterization, re-run:
-    conda run -n fetalplane python scripts/_verify_gradcam_layers.py
-against the reparameterized model and update _BACKBONE_LAYER_PATHS if the
-path no longer resolves to the same layer type.  Do NOT assume the existing
-path still works — the layer names and nesting can change after reparam.
 """
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
-import numpy as np
-import torch
 import torch.nn as nn
-from pytorch_grad_cam import GradCAM
-from pytorch_grad_cam.utils.image import show_cam_on_image
-from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
 
 log = logging.getLogger(__name__)
 
@@ -69,7 +44,7 @@ log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Each value is a list of (str | int) steps to traverse from the model root
 # to the target layer.  str → getattr, int → index into list(children()).
-# Verified 2026-07-26 with timm==1.0.28 using scripts/_inspect_layers.py.
+# Verified 2026-07-26 with timm==1.0.28.
 
 _BACKBONE_LAYER_PATHS: dict[str, list[str | int]] = {
     # model.stages (Sequential of 4 stages) → stage[3] → last RepVggBlock
@@ -84,7 +59,6 @@ _BACKBONE_LAYER_PATHS: dict[str, list[str | int]] = {
     # model.stages (Sequential of 4 stages) → stage[3] → blocks → last ConvNeXtBlock
     "convnext_tiny.fb_in22k_ft_in1k": ["stages", 3, "blocks", -1],
 }
-
 
 
 def _get_layer_by_path(model: nn.Module, path: list[str | int]) -> nn.Module:
@@ -144,48 +118,3 @@ def get_target_layer(model: nn.Module, backbone_name: str) -> nn.Module:
     layer = _get_layer_by_path(model, path)
     log.debug("Grad-CAM target layer for %s: %s", backbone_name, type(layer).__name__)
     return layer
-
-
-def run_gradcam(
-    model: nn.Module,
-    input_tensor: torch.Tensor,
-    class_idx: int,
-    backbone_name: str,
-    original_rgb_float: Optional[np.ndarray] = None,
-) -> np.ndarray:
-    """Compute a Grad-CAM visualization overlay.
-
-    Args:
-        model: Trained nn.Module, already on the correct device and in eval mode.
-        input_tensor: Preprocessed input [B, C, H, W] or [1, C, H, W] tensor,
-            on the same device as model.
-        class_idx: Target class index for Grad-CAM (0-7).
-        backbone_name: Used to select the correct target layer.
-        original_rgb_float: Optional HxWx3 float32 image in [0,1] range for
-            overlay visualization.  If None, returns the raw grayscale CAM.
-
-    Returns:
-        If original_rgb_float is provided: HxWx3 uint8 overlay image.
-        Otherwise: HxW float32 Grad-CAM heatmap in [0,1].
-    """
-    target_layers = [get_target_layer(model, backbone_name)]
-    targets = [ClassifierOutputTarget(class_idx)]
-
-    # GradCAM context manager cleans up hooks automatically.
-    # NOTE: no use_cuda= argument — device is already set on model/tensor.
-    with GradCAM(model=model, target_layers=target_layers) as cam:
-        grayscale_cam: np.ndarray = cam(
-            input_tensor=input_tensor,
-            targets=targets,
-        )[0]  # shape: [H, W]
-
-    if original_rgb_float is not None:
-        # show_cam_on_image expects float32 in [0,1] and returns uint8 overlay
-        overlay: np.ndarray = show_cam_on_image(
-            original_rgb_float.astype(np.float32),
-            grayscale_cam,
-            use_rgb=True,
-        )
-        return overlay
-
-    return grayscale_cam

@@ -1,5 +1,5 @@
 """
-scripts/audit_sheets.py  (R1.7: binary overlay audit, contact-sheet workflow)
+scripts/audit_sheets.py  (image audit: yes/no ratings from contact sheets)
 
 The audit answers two image-level yes/no questions per image:
     calipers : any measurement marks inside the image (calipers '+'/'x', dotted measurement
@@ -13,9 +13,10 @@ Workflow (no drawing, boxing or measuring anywhere):
      rater is blind to it) -> data/processed/audit/sheets/<split>_NNN.png
   3. A rater fills ``data/processed/audit/overlay_audit_<split>.csv`` (image_id, calipers, text,
      rater, timestamp). In this study the rater is a vision model ("claude-vision") viewing the
-     sheets, as agreed with the PI; a human can re-rate any sheet for agreement checks.
-  4. ``--render-pairs`` / ``--render-sector`` render sheets for the caliper-pair confirmation and
-     the sector-outline check (used after the detector exists).
+     sheets, not a person; a human can re-rate any sheet for agreement checks.
+  4. ``--import-ratings`` turns a plain rating file into that CSV.
+  5. ``--render-sector``, ``--render-recheck``, ``--render-landmarks`` and ``--external`` render the sheets for
+     the scan-area check, its repeat, the landmark check and the external sets.
 
 Usage:
   python scripts/audit_sheets.py --build-sample
