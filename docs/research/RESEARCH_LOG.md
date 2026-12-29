@@ -179,7 +179,7 @@ outcome: the article presents the results per 100 scans, with technical details 
 outcome: references added after the November searches and checked against their sources: Indian birth registration figures (Civil Registration System 2024); Health Dynamics of India 2022–23; PC-PNDT training rules (G.S.R. 14(E), 2014); CDSCO guidance on medical device software (2026); the GARBH-Ini GAUGE model; an Indian neural tube defect model; an industry model trained partly on Indian scans; Tripathy 2024, Joseph 2018, Blanco 2019, Lammers 2023 and Narang 2021. FetalCLIP is cited as published in NPJ Digit Med 2026 (PMID 42321373).
 outcome: E15 (exploratory). The own-hospital figure of 94 per 100 covers all FPDB test images, including 1,678 non-standard ones, while the external sets contain standard views only. On standard views alone (n = 3,593) the same model is correct in 96.5 [95.8, 97.1], declines 3.3 [2.8, 4.0] and names the wrong anatomy in 0.17 [0.05, 0.31] per 100.
 outcome: the per-100 effect of cleaning quoted in the article (+1.9 correct) is the paired E13 comparison B2 − B0 for ConvNeXt-Tiny; the pre-registered endpoint remains balanced accuracy.
-deviation: E15 is post hoc and labelled exploratory. This entry condenses six entries about the manuscript.
+deviation: E15 is post hoc and labelled exploratory. This entry condenses seven entries about the manuscript.
 
 ## 2026-12-26 — README rewritten; GitHub About updated
 run_id: none (documentation); git hash before: 282a24a

@@ -219,7 +219,7 @@ All ablations were completed in Phases 4–5. **No experiments were re-run for t
 
 ### 4.1 Backbone Comparison (In-Distribution, 6 Candidates)
 
-**Source:** [`docs/EXPERIMENTS.md`](../EXPERIMENTS.md) — Backbone comparison table + Bootstrap significance analysis section.
+**Source:** [`docs/EXPERIMENTS.md`](EXPERIMENTS.md) — Backbone comparison table + Bootstrap significance analysis section.
 
 Six backbone candidates were fully trained and evaluated on the held-out `data/splits/test.csv` (5,271 images, 896 patients). Each backbone trained at its native pretrained resolution with per-backbone normalization stats (see EXPERIMENTS.md §0.3 for the resolution-policy decision rationale).
 
@@ -267,7 +267,7 @@ The cross-device generalization of all 6 lightweight backbones on unseen clinica
 
 ### 4.3 Pretraining Initialisation (ImageNet vs. Domain-Specific SSL)
 
-**Source:** [`docs/EXPERIMENTS.md`](../EXPERIMENTS.md) — Pretraining-init ablation section.
+**Source:** [`docs/EXPERIMENTS.md`](EXPERIMENTS.md) — Pretraining-init ablation section.
 
 **Status: Skipped — documented, not a negative result.**
 
@@ -294,7 +294,7 @@ The FUSC checkpoint (BioMedIA-MBZUAI/FUSC), a SimCLR-pretrained CNN on fetal ult
 
 ### 4.5 Class-Weighted Cross-Entropy vs. Focal Loss
 
-**Source:** [`docs/EXPERIMENTS.md`](../EXPERIMENTS.md) — Focal loss ablation section.
+**Source:** [`docs/EXPERIMENTS.md`](EXPERIMENTS.md) — Focal loss ablation section.
 
 **Trigger:** `convnext_tiny`'s test confusion matrix showed concentrated error on `Brain_Trans_ventricular`: 25 of 27 off-diagonal errors landed on `Brain_Trans_thalamic`. This specific, concentrated pair-confusion triggered a focal loss ablation (γ=2.0).
 
